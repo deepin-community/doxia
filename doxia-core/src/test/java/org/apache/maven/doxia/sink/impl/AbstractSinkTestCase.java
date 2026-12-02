@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -29,15 +28,17 @@ import java.util.Objects;
 
 import org.apache.maven.doxia.parser.Parser;
 import org.apache.maven.doxia.sink.Sink;
-import org.codehaus.plexus.PlexusTestCase;
+import org.codehaus.plexus.testing.PlexusTest;
+import org.junit.jupiter.api.Test;
+
+import static org.codehaus.plexus.testing.PlexusExtension.getBasedir;
 
 /**
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-public abstract class AbstractSinkTestCase
-    extends PlexusTestCase
-{
+@PlexusTest
+public abstract class AbstractSinkTestCase {
     private Writer testWriter;
 
     // ---------------------------------------------------------------------
@@ -50,12 +51,11 @@ public abstract class AbstractSinkTestCase
      *
      * @throws java.lang.Exception if anything goes wrong.
      */
-    public void testApt()
-        throws Exception
-    {
+    @Test
+    public void testApt() throws Exception {
         Parser parser = createParser();
 
-        parser.parse( getTestReader(), createSink() );
+        parser.parse(getTestReader(), createSink());
     }
 
     // ----------------------------------------------------------------------
@@ -83,8 +83,7 @@ public abstract class AbstractSinkTestCase
      * @return a test Sink.
      * @throws java.lang.Exception if the Sink cannot be constructed.
      */
-    protected abstract Sink createSink()
-        throws Exception;
+    protected abstract Sink createSink() throws Exception;
 
     // ----------------------------------------------------------------------
     // Methods for creating the test reader and writer
@@ -98,19 +97,15 @@ public abstract class AbstractSinkTestCase
      * @return a Writer to write a test output result.
      * @throws java.lang.Exception if the Writer cannot be constructed.
      */
-    protected Writer getTestWriter()
-        throws Exception
-    {
-        if ( testWriter == null )
-        {
-            File outputDirectory = new File( getBasedirFile(), "target/output" );
+    protected Writer getTestWriter() throws Exception {
+        if (testWriter == null) {
+            File outputDirectory = new File(getBasedirFile(), "target/output");
 
-            if ( !outputDirectory.exists() )
-            {
+            if (!outputDirectory.exists()) {
                 outputDirectory.mkdirs();
             }
 
-            testWriter = new FileWriter( new File( outputDirectory, "test." + outputExtension() ) );
+            testWriter = new FileWriter(new File(outputDirectory, "test." + outputExtension()));
         }
 
         return testWriter;
@@ -121,11 +116,10 @@ public abstract class AbstractSinkTestCase
      *
      * @return a Reader to access the test apt resource file.
      */
-    protected Reader getTestReader()
-    {
-        InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream( "test.apt" );
+    protected Reader getTestReader() {
+        InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream("test.apt");
 
-        return new InputStreamReader( Objects.requireNonNull( is ) );
+        return new InputStreamReader(Objects.requireNonNull(is));
     }
 
     // ----------------------------------------------------------------------
@@ -133,12 +127,11 @@ public abstract class AbstractSinkTestCase
     // ----------------------------------------------------------------------
 
     /**
-     * Return the current base diretory as a File.
+     * Return the current base directory as a File.
      *
-     * @return the current base diretory as a File.
+     * @return the current base directory as a File.
      */
-    public File getBasedirFile()
-    {
-        return new File( getBasedir() );
+    public File getBasedirFile() {
+        return new File(getBasedir());
     }
 }

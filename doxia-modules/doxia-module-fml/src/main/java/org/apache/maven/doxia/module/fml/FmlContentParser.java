@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.fml;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.module.fml;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.fml;
 
 import org.apache.maven.doxia.macro.MacroExecutionException;
 import org.apache.maven.doxia.parser.Xhtml5BaseParser;
@@ -25,6 +24,8 @@ import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
 import org.codehaus.plexus.util.xml.pull.XmlPullParser;
 import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Parse Fml questions and answers, these may contain arbitrary xdoc elements.
@@ -32,76 +33,56 @@ import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
  * @author ltheussl
  * @since 1.0
  */
-public class FmlContentParser
-    extends Xhtml5BaseParser
-    implements FmlMarkup
-{
+public class FmlContentParser extends Xhtml5BaseParser implements FmlMarkup {
+    private static final Logger LOGGER = LoggerFactory.getLogger(FmlContentParser.class);
+
     /** Empty elements don't write a closing tag. */
     private boolean isEmptyElement;
 
     /** {@inheritDoc} */
-    protected void handleStartTag( XmlPullParser parser, Sink sink )
-        throws XmlPullParserException, MacroExecutionException
-    {
+    protected void handleStartTag(XmlPullParser parser, Sink sink)
+            throws XmlPullParserException, MacroExecutionException {
         isEmptyElement = parser.isEmptyElementTag();
 
-        if ( parser.getName().equals( QUESTION_TAG.toString() )
-                || parser.getName().equals( TITLE.toString() )
-            || parser.getName().equals( ANSWER_TAG.toString() ) )
-        {
+        if (parser.getName().equals(QUESTION_TAG.toString())
+                || parser.getName().equals(TITLE.toString())
+                || parser.getName().equals(ANSWER_TAG.toString())) {
             // ignore
             return;
-        }
-        else if ( parser.getName().equals( SOURCE_TAG.toString() ) )
-        {
+        } else if (parser.getName().equals(SOURCE_TAG.toString())) {
             verbatim();
 
-            sink.verbatim( SinkEventAttributeSet.BOXED );
-        }
-        else if ( !baseStartTag( parser, sink ) )
-        {
-            if ( isEmptyElement )
-            {
-                handleUnknown( parser, sink, TAG_TYPE_SIMPLE );
-            }
-            else
-            {
-                handleUnknown( parser, sink, TAG_TYPE_START );
+            sink.verbatim(SinkEventAttributeSet.SOURCE);
+        } else if (!baseStartTag(parser, sink)) {
+            if (isEmptyElement) {
+                handleUnknown(parser, sink, TAG_TYPE_SIMPLE);
+            } else {
+                handleUnknown(parser, sink, TAG_TYPE_START);
             }
 
-            if ( getLog().isDebugEnabled() )
-            {
-                String position = "[" + parser.getLineNumber() + ":"
-                    + parser.getColumnNumber() + "]";
-                String tag = "<" + parser.getName() + ">";
-
-                getLog().debug( "Unrecognized fml tag: " + tag + " at " + position );
-            }
+            LOGGER.warn(
+                    "Unrecognized fml tag <{}> at [{}:{}]",
+                    parser.getName(),
+                    parser.getLineNumber(),
+                    parser.getColumnNumber());
         }
     }
 
     /** {@inheritDoc} */
-    protected void handleEndTag( XmlPullParser parser, Sink sink )
-        throws XmlPullParserException, MacroExecutionException
-    {
-        if ( parser.getName().equals( QUESTION_TAG.toString() )
-                || parser.getName().equals( TITLE.toString() )
-            || parser.getName().equals( ANSWER_TAG.toString() ) )
-        {
+    protected void handleEndTag(XmlPullParser parser, Sink sink)
+            throws XmlPullParserException, MacroExecutionException {
+        if (parser.getName().equals(QUESTION_TAG.toString())
+                || parser.getName().equals(TITLE.toString())
+                || parser.getName().equals(ANSWER_TAG.toString())) {
             // ignore
             return;
-        }
-        else if ( parser.getName().equals( SOURCE_TAG.toString() ) )
-        {
+        } else if (parser.getName().equals(SOURCE_TAG.toString())) {
             verbatim_();
 
             sink.verbatim_();
-        }
-        else if ( !baseEndTag( parser, sink ) )
-        {
-            if ( !isEmptyElement )
-            {
-                handleUnknown( parser, sink, TAG_TYPE_END );
+        } else if (!baseEndTag(parser, sink)) {
+            if (!isEmptyElement) {
+                handleUnknown(parser, sink, TAG_TYPE_END);
             }
         }
 
@@ -111,8 +92,7 @@ public class FmlContentParser
     /**
      * {@inheritDoc}
      */
-    protected void init()
-    {
+    protected void init() {
         super.init();
 
         this.isEmptyElement = false;

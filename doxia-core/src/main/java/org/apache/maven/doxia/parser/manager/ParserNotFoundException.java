@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser.manager;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.parser.manager;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser.manager;
 
 /**
  * Encapsulate a Doxia exception that indicates that a parser
@@ -26,9 +25,7 @@ package org.apache.maven.doxia.parser.manager;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-public class ParserNotFoundException
-    extends Exception
-{
+public class ParserNotFoundException extends Exception {
     /** serialVersionUID */
     static final long serialVersionUID = 295967936746221567L;
 
@@ -38,22 +35,20 @@ public class ParserNotFoundException
      * @param message The detailed message.
      * This can later be retrieved by the Throwable.getMessage() method.
      */
-    public ParserNotFoundException( String message )
-    {
-        super( message );
+    public ParserNotFoundException(String message) {
+        super(message);
     }
 
     /**
      * Constructs a new exception with the specified cause. The error
-     * message is (cause == null ? null : cause.toString() ).
+     * message is (cause == null ? null : cause.toString()).
      *
      * @param cause the cause. This can be retrieved later by the
      * Throwable.getCause() method. (A null value is permitted, and indicates
      * that the cause is nonexistent or unknown.)
      */
-    public ParserNotFoundException( Throwable cause )
-    {
-        super( cause );
+    public ParserNotFoundException(Throwable cause) {
+        super(cause);
     }
 
     /**
@@ -66,8 +61,7 @@ public class ParserNotFoundException
      * Throwable.getCause() method. (A null value is permitted, and indicates
      * that the cause is nonexistent or unknown.)
      */
-    public ParserNotFoundException( String message, Throwable cause )
-    {
-        super( message, cause );
+    public ParserNotFoundException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

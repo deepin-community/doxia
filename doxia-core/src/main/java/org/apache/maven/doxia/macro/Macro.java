@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,8 +16,8 @@ package org.apache.maven.doxia.macro;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro;
 
-import org.apache.maven.doxia.logging.LogEnabled;
 import org.apache.maven.doxia.sink.Sink;
 
 /**
@@ -28,14 +26,10 @@ import org.apache.maven.doxia.sink.Sink;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-public interface Macro
-    extends LogEnabled
-{
-    /** The Plexus lookup role. */
-    String ROLE = Macro.class.getName();
+public interface Macro {
 
     /** The vm line separator */
-    String EOL = System.getProperty( "line.separator" );
+    String EOL = System.getProperty("line.separator");
 
     /**
      * Execute the current macro using the given MacroRequest,
@@ -45,6 +39,5 @@ public interface Macro
      * @param request The corresponding MacroRequest.
      * @throws org.apache.maven.doxia.macro.MacroExecutionException if an error occurred during execution.
      */
-    void execute( Sink sink, MacroRequest request )
-        throws MacroExecutionException;
+    void execute(Sink sink, MacroRequest request) throws MacroExecutionException;
 }

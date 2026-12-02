@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.apt;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,19 +16,16 @@ package org.apache.maven.doxia.module.apt;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.apt;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.io.Reader;
 
-import org.codehaus.plexus.util.IOUtil;
-
 /**
  * Reader for apt source documents.
  */
-public class AptReaderSource
-    implements AptSource
-{
+public class AptReaderSource implements AptSource {
     /** A reader. */
     private LineNumberReader reader;
 
@@ -45,9 +40,8 @@ public class AptReaderSource
      *
      * @param in the reader.
      */
-    public AptReaderSource( Reader in )
-    {
-        reader = new LineNumberReader( in );
+    public AptReaderSource(Reader in) {
+        reader = new LineNumberReader(in);
 
         lineNumber = -1;
     }
@@ -58,9 +52,8 @@ public class AptReaderSource
      * @param in the reader.
      * @param name the name of the source
      */
-    public AptReaderSource( Reader in, String name )
-    {
-        this( in );
+    public AptReaderSource(Reader in, String name) {
+        this(in);
 
         this.name = name;
     }
@@ -71,33 +64,24 @@ public class AptReaderSource
      * @return a {@link java.lang.String} object.
      * @throws org.apache.maven.doxia.module.apt.AptParseException if any.
      */
-    public String getNextLine()
-        throws AptParseException
-    {
-        if ( reader == null )
-        {
+    public String getNextLine() throws AptParseException {
+        if (reader == null) {
             return null;
         }
 
         String line;
 
-        try
-        {
+        try {
             line = reader.readLine();
-            if ( line == null )
-            {
+            if (line == null) {
                 reader.close();
                 reader = null;
-            }
-            else
-            {
+            } else {
                 lineNumber = reader.getLineNumber();
             }
-        }
-        catch ( IOException e )
-        {
+        } catch (IOException e) {
             // TODO handle column number
-            throw new AptParseException( "IOException: " + e.getMessage(), e, lineNumber, -1 );
+            throw new AptParseException(null, e, lineNumber, -1);
         }
 
         return line;
@@ -108,8 +92,7 @@ public class AptReaderSource
      *
      * @return a {@link java.lang.String} object.
      */
-    public String getName()
-    {
+    public String getName() {
         // never return null
         return name != null ? name : "";
     }
@@ -119,17 +102,23 @@ public class AptReaderSource
      *
      * @return a int.
      */
-    public int getLineNumber()
-    {
+    public int getLineNumber() {
         return lineNumber;
     }
 
     /**
      * Closes the reader associated with this AptReaderSource.
      */
-    public void close()
-    {
-        IOUtil.close( reader );
+    public void close() {
+        if (reader == null) {
+            return;
+        }
+
+        try {
+            reader.close();
+        } catch (IOException ex) {
+            // ignore
+        }
         reader = null;
     }
 }

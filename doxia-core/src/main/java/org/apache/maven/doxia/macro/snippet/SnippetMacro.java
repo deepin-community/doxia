@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro.snippet;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,15 +16,10 @@ package org.apache.maven.doxia.macro.snippet;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro.snippet;
 
-import org.apache.maven.doxia.macro.AbstractMacro;
-import org.apache.maven.doxia.macro.Macro;
-import org.apache.maven.doxia.macro.MacroExecutionException;
-import org.apache.maven.doxia.macro.MacroRequest;
-import org.apache.maven.doxia.sink.Sink;
-import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.util.StringUtils;
+import javax.inject.Named;
+import javax.inject.Singleton;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,13 +28,22 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.maven.doxia.macro.AbstractMacro;
+import org.apache.maven.doxia.macro.MacroExecutionException;
+import org.apache.maven.doxia.macro.MacroRequest;
+import org.apache.maven.doxia.sink.Sink;
+import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
- * A macro that prints out the content of a file or a URL.
+ * A macro that prints out the (source code) content of a file or a URL.
  */
-@Component( role = Macro.class, hint = "snippet" )
-public class SnippetMacro
-    extends AbstractMacro
-{
+@Singleton
+@Named("snippet")
+public class SnippetMacro extends AbstractMacro {
+    private static final Logger LOGGER = LoggerFactory.getLogger(SnippetMacro.class);
+
     /**
      * Holds the cache.
      */
@@ -70,98 +72,83 @@ public class SnippetMacro
     private boolean ignoreDownloadError = true;
 
     /** {@inheritDoc} */
-    public void execute( Sink sink, MacroRequest request )
-        throws MacroExecutionException
-    {
-        String id = (String) request.getParameter( "id" );
+    public void execute(Sink sink, MacroRequest request) throws MacroExecutionException {
+        String id = (String) request.getParameter("id");
 
-        String urlParam = (String) request.getParameter( "url" );
+        String urlParam = (String) request.getParameter("url");
 
-        String fileParam = (String) request.getParameter( "file" );
+        String fileParam = (String) request.getParameter("file");
 
-        String debugParam = (String) request.getParameter( "debug" );
+        String debugParam = (String) request.getParameter("debug");
 
-        if ( debugParam != null )
-        {
-            this.debug = Boolean.parseBoolean( debugParam );
+        if (debugParam != null) {
+            this.debug = Boolean.parseBoolean(debugParam);
         }
 
-        String ignoreDownloadErrorParam = (String) request.getParameter( "ignoreDownloadError" );
+        String ignoreDownloadErrorParam = (String) request.getParameter("ignoreDownloadError");
 
-        if ( ignoreDownloadErrorParam != null )
-        {
-            this.ignoreDownloadError = Boolean.parseBoolean( ignoreDownloadErrorParam );
+        if (ignoreDownloadErrorParam != null) {
+            this.ignoreDownloadError = Boolean.parseBoolean(ignoreDownloadErrorParam);
         }
 
         boolean verbatim = true;
 
-        String verbatimParam = (String) request.getParameter( "verbatim" );
+        String verbatimParam = (String) request.getParameter("verbatim");
 
-        if ( verbatimParam != null && !"".equals( verbatimParam ) )
-        {
-            verbatim = Boolean.valueOf( verbatimParam );
+        if (verbatimParam != null && !"".equals(verbatimParam)) {
+            verbatim = Boolean.valueOf(verbatimParam);
         }
 
-        String encoding = (String) request.getParameter( "encoding" );
+        boolean source = true;
+
+        String sourceParam = (String) request.getParameter("source");
+
+        if (sourceParam != null && !"".equals(sourceParam)) {
+            source = Boolean.valueOf(sourceParam);
+        }
+
+        String encoding = (String) request.getParameter("encoding");
 
         URL url;
 
-        if ( !StringUtils.isEmpty( urlParam ) )
-        {
-            try
-            {
-                url = new URL( urlParam );
+        if (!(urlParam == null || urlParam.isEmpty())) {
+            try {
+                url = new URL(urlParam);
+            } catch (MalformedURLException e) {
+                throw new IllegalArgumentException(urlParam + " is a malformed URL", e);
             }
-            catch ( MalformedURLException e )
-            {
-                throw new IllegalArgumentException( urlParam + " is a malformed URL" );
-            }
-        }
-        else if ( !StringUtils.isEmpty( fileParam ) )
-        {
-            File f = new File( fileParam );
+        } else if (!(fileParam == null || fileParam.isEmpty())) {
+            File f = new File(fileParam);
 
-            if ( !f.isAbsolute() )
-            {
-                f = new File( request.getBasedir(), fileParam );
+            if (!f.isAbsolute()) {
+                f = new File(request.getBasedir(), fileParam);
             }
 
-            try
-            {
+            try {
                 url = f.toURI().toURL();
+            } catch (MalformedURLException e) {
+                throw new IllegalArgumentException(fileParam + " is a malformed URL", e);
             }
-            catch ( MalformedURLException e )
-            {
-                throw new IllegalArgumentException( fileParam + " is a malformed URL" );
-            }
-        }
-        else
-        {
-            throw new IllegalArgumentException( "Either the 'url' or the 'file' param has to be given." );
+        } else {
+            throw new IllegalArgumentException("Either the 'url' or the 'file' param has to be provided");
         }
 
         StringBuffer snippet;
 
-        try
-        {
-            snippet = getSnippet( url, encoding, id );
-        }
-        catch ( IOException e )
-        {
-            throw new MacroExecutionException( "Error reading snippet", e );
+        try {
+            snippet = getSnippet(url, encoding, id);
+        } catch (IOException e) {
+            throw new MacroExecutionException("Error reading snippet", e);
         }
 
-        if ( verbatim )
-        {
-            sink.verbatim( SinkEventAttributeSet.BOXED );
+        if (verbatim) {
+            sink.verbatim(source ? SinkEventAttributeSet.SOURCE : null);
 
-            sink.text( snippet.toString() );
+            sink.text(snippet.toString());
 
             sink.verbatim_();
-        }
-        else
-        {
-            sink.rawText( snippet.toString() );
+        } else {
+            sink.rawText(snippet.toString());
         }
     }
 
@@ -174,43 +161,31 @@ public class SnippetMacro
      * @return The snippet.
      * @throws IOException if something goes wrong.
      */
-    private StringBuffer getSnippet( URL url, String encoding, String id )
-        throws IOException
-    {
+    private StringBuffer getSnippet(URL url, String encoding, String id) throws IOException {
         StringBuffer result;
 
-        String cachedSnippet = getCachedSnippet( url, id );
+        String cachedSnippet = getCachedSnippet(url, id);
 
-        if ( cachedSnippet != null )
-        {
-            result = new StringBuffer( cachedSnippet );
+        if (cachedSnippet != null) {
+            result = new StringBuffer(cachedSnippet);
 
-            if ( debug )
-            {
-                result.append( "(Served from cache)" );
+            if (debug) {
+                result.append("(Served from cache)");
             }
-        }
-        else
-        {
-            try
-            {
-                result = new SnippetReader( url, encoding ).readSnippet( id );
-                cacheSnippet( url, id, result.toString() );
-                if ( debug )
-                {
-                    result.append( "(Fetched from url, cache content " ).append( cache ).append( ")" );
+        } else {
+            try {
+                result = new SnippetReader(url, encoding).readSnippet(id);
+                cacheSnippet(url, id, result.toString());
+                if (debug) {
+                    result.append("(Fetched from url, cache content ")
+                            .append(cache)
+                            .append(")");
                 }
-            }
-            catch ( IOException e )
-            {
-                if ( ignoreDownloadError )
-                {
-                    getLog().debug( "IOException which reading " + url + ": " + e );
-                    result =
-                        new StringBuffer( "Error during retrieving content skip as ignoreDownloadError activated." );
-                }
-                else
-                {
+            } catch (IOException e) {
+                if (ignoreDownloadError) {
+                    LOGGER.debug("Exception while reading '{}'", url, e);
+                    result = new StringBuffer("Error during retrieving content skip as ignoreDownloadError activated.");
+                } else {
                     throw e;
                 }
             }
@@ -225,13 +200,11 @@ public class SnippetMacro
      * @param id  The id of the snippet.
      * @return The snippet.
      */
-    private String getCachedSnippet( URL url, String id )
-    {
-        if ( isCacheTimedout( url, id ) )
-        {
-            removeFromCache( url, id );
+    private String getCachedSnippet(URL url, String id) {
+        if (isCacheTimedout(url, id)) {
+            removeFromCache(url, id);
         }
-        return cache.get( globalSnippetId( url, id ) );
+        return cache.get(globalSnippetId(url, id));
     }
 
     /**
@@ -242,9 +215,8 @@ public class SnippetMacro
      * @param id  The id of the snippet.
      * @return True if timeout exceeded.
      */
-    boolean isCacheTimedout( URL url, String id )
-    {
-        return timeInCache( url, id ) >= timeout;
+    boolean isCacheTimedout(URL url, String id) {
+        return timeInCache(url, id) >= timeout;
     }
 
     /**
@@ -254,9 +226,8 @@ public class SnippetMacro
      * @param id  The id of the snippet.
      * @return The cache time.
      */
-    long timeInCache( URL url, String id )
-    {
-        return System.currentTimeMillis() - getTimeCached( url, id );
+    long timeInCache(URL url, String id) {
+        return System.currentTimeMillis() - getTimeCached(url, id);
     }
 
     /**
@@ -266,11 +237,10 @@ public class SnippetMacro
      * @param id  The id of the snippet.
      * @return The cache time.
      */
-    long getTimeCached( URL url, String id )
-    {
-        String globalId = globalSnippetId( url, id );
+    long getTimeCached(URL url, String id) {
+        String globalId = globalSnippetId(url, id);
 
-        return timeCached.containsKey( globalId ) ? timeCached.get( globalId ) : 0;
+        return timeCached.containsKey(globalId) ? timeCached.get(globalId) : 0;
     }
 
     /**
@@ -279,13 +249,12 @@ public class SnippetMacro
      * @param url The URL to parse.
      * @param id  The id of the snippet.
      */
-    private void removeFromCache( URL url, String id )
-    {
-        String globalId = globalSnippetId( url, id );
+    private void removeFromCache(URL url, String id) {
+        String globalId = globalSnippetId(url, id);
 
-        timeCached.remove( globalId );
+        timeCached.remove(globalId);
 
-        cache.remove( globalId );
+        cache.remove(globalId);
     }
 
     /**
@@ -296,10 +265,8 @@ public class SnippetMacro
      * @return An identifier, concatenated url and id,
      *         or just url.toString() if id is empty or null.
      */
-    private String globalSnippetId( URL url, String id )
-    {
-        if ( StringUtils.isEmpty( id ) )
-        {
+    private String globalSnippetId(URL url, String id) {
+        if (id == null || id.isEmpty()) {
             return url.toString();
         }
 
@@ -313,11 +280,10 @@ public class SnippetMacro
      * @param id      The id of the snippet.
      * @param content The content of the snippet.
      */
-    public void cacheSnippet( URL url, String id, String content )
-    {
-        cache.put( globalSnippetId( url, id ), content );
+    public void cacheSnippet(URL url, String id, String content) {
+        cache.put(globalSnippetId(url, id), content);
 
-        timeCached.put( globalSnippetId( url, id ), System.currentTimeMillis() );
+        timeCached.put(globalSnippetId(url, id), System.currentTimeMillis());
     }
 
     /**
@@ -325,8 +291,7 @@ public class SnippetMacro
      *
      * @param time The timeout to set.
      */
-    public void setCacheTimeout( int time )
-    {
+    public void setCacheTimeout(int time) {
         this.timeout = time;
     }
 }

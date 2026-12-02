@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.markdown;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,34 +16,28 @@ package org.apache.maven.doxia.module.markdown;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.markdown;
 
-import org.apache.maven.doxia.parser.module.ParserModule;
-import org.codehaus.plexus.PlexusTestCase;
+import javax.inject.Inject;
+
+import org.codehaus.plexus.testing.PlexusTest;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Test MarkdownParserModule.
  */
-public class MarkdownParserModuleTest
-    extends PlexusTestCase
-{
+@PlexusTest
+public class MarkdownParserModuleTest {
     /**
      * The {@link MarkdownParser} used for the tests.
      */
+    @Inject
     protected MarkdownParserModule parserModule;
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void setUp()
-        throws Exception
-    {
-        super.setUp();
-        parserModule = (MarkdownParserModule) lookup( ParserModule.class, MarkdownParser.ROLE_HINT );
-    }
-
-    public void testExtensions()
-    {
-        assertEquals( 2, parserModule.getExtensions().length );
+    @Test
+    public void testExtensions() {
+        assertEquals(2, parserModule.getExtensions().length);
     }
 }

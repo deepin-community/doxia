@@ -26,21 +26,12 @@
 #     Empty by default. [mh_install]
 #
 pom.xml                                           --has-package-version --java-lib --package=libdoxia-core-java
-doxia-logging-api/pom.xml                         --has-package-version --java-lib --package=libdoxia-core-java
 doxia-sink-api/pom.xml                            --has-package-version --java-lib --package=libdoxia-core-java
 doxia-test-docs/pom.xml                           --ignore
 doxia-core/pom.xml                                --has-package-version --java-lib --package=libdoxia-core-java
 doxia-modules/pom.xml                             --has-package-version --java-lib
 doxia-modules/doxia-module-apt/pom.xml            --has-package-version --java-lib
-doxia-modules/doxia-module-confluence/pom.xml     --has-package-version --java-lib
-doxia-modules/doxia-module-docbook-simple/pom.xml --has-package-version --java-lib
 doxia-modules/doxia-module-fml/pom.xml            --has-package-version --java-lib
-doxia-modules/doxia-module-fo/pom.xml             --has-package-version --java-lib
-doxia-modules/doxia-module-itext/pom.xml          --has-package-version --java-lib
-doxia-modules/doxia-module-latex/pom.xml          --has-package-version --java-lib
 doxia-modules/doxia-module-markdown/pom.xml       --has-package-version --java-lib --ignore
-doxia-modules/doxia-module-rtf/pom.xml            --has-package-version --java-lib
-doxia-modules/doxia-module-twiki/pom.xml          --has-package-version --java-lib
 doxia-modules/doxia-module-xdoc/pom.xml           --has-package-version --java-lib
-doxia-modules/doxia-module-xhtml/pom.xml          --has-package-version --java-lib
 doxia-modules/doxia-module-xhtml5/pom.xml         --has-package-version --java-lib

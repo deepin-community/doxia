@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.sink;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink;
 
 import javax.swing.text.MutableAttributeSet;
 
@@ -27,7 +26,7 @@ import javax.swing.text.MutableAttributeSet;
  * All sink methods that produce some presentation-level output should have at least
  * one form that allows to pass in a Set of SinkEventAttributes. For instance in
  * </p>
- * <pre>void text( String text, SinkEventAttributes attributes );</pre>
+ * <pre>void text(String text, SinkEventAttributes attributes);</pre>
  * <p>
  * the <code>attributes</code> parameter can be used to specify some text styling
  * options, or other optional parameters.
@@ -51,10 +50,8 @@ import javax.swing.text.MutableAttributeSet;
  * @author ltheussl
  * @since 1.1
  */
-@SuppressWarnings( "checkstyle:interfaceistype" )
-public interface SinkEventAttributes
-    extends MutableAttributeSet
-{
+@SuppressWarnings("checkstyle:interfaceistype")
+public interface SinkEventAttributes extends MutableAttributeSet {
     // base
 
     /**
@@ -111,7 +108,6 @@ public interface SinkEventAttributes
      * An electronic mail address.
      */
     String EMAIL = "email";
-
 
     // img
 
@@ -354,7 +350,7 @@ public interface SinkEventAttributes
      * Specifies a decoration for an element.
      *
      * <p>
-     *   Generally accepted values are "underline", "overline", "line-through", "boxed".
+     *   Generally accepted values are "underline", "overline", "line-through", "source".
      * </p>
      */
     String DECORATION = "decoration";
@@ -392,5 +388,4 @@ public interface SinkEventAttributes
      * Specifies a machine readable date/time for the time element.
      */
     String DATETIME = "datetime";
-
 }

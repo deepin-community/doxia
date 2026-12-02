@@ -1,5 +1,3 @@
-package org.apache.maven.doxia;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,37 +16,35 @@ package org.apache.maven.doxia;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia;
+
+import javax.inject.Inject;
 
 import org.apache.maven.doxia.parser.manager.ParserNotFoundException;
-import org.codehaus.plexus.PlexusTestCase;
-import org.junit.Test;
+import org.codehaus.plexus.testing.PlexusTest;
+import org.junit.jupiter.api.Test;
 
-public class DefaultDoxiaTest extends PlexusTestCase
-{
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+@PlexusTest
+public class DefaultDoxiaTest {
+
+    @Inject
+    private Doxia doxia;
 
     @Test
-    public void testCreatesDefaultDoxia()
-    {
+    public void testCreatesDefaultDoxia() {
         final DefaultDoxia defaultDoxia = new DefaultDoxia();
 
-        assertNotNull( defaultDoxia );
+        assertNotNull(defaultDoxia);
     }
 
     @Test
-    public void testFailsWhenParserIdDoesNotExist() throws Exception
-    {
+    public void testFailsWhenParserIdDoesNotExist() throws Exception {
         final String parserId = "a-parser";
-        final Doxia doxia = lookup( Doxia.class );
-
-        try
-        {
-            doxia.getParser( parserId );
-            fail( "Call should fail with ParserNotFoundException" );
-        }
-        catch ( ParserNotFoundException e )
-        {
-            assertEquals( "Cannot find parser with id = a-parser", e.getMessage() );
-        }
+        ParserNotFoundException e = assertThrows(ParserNotFoundException.class, () -> doxia.getParser(parserId));
+        assertEquals("Cannot find parser with id '" + parserId + "'", e.getMessage());
     }
-
 }

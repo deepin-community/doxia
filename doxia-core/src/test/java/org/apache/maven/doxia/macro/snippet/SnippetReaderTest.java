@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro.snippet;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,28 +16,27 @@ package org.apache.maven.doxia.macro.snippet;
  * specific language governing permissions and limitations
  * under the License.
  */
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+package org.apache.maven.doxia.macro.snippet;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class SnippetReaderTest
-{
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class SnippetReaderTest {
     @Test
-    public void testIsDemarcator()
-    {
+    public void testIsDemarcator() {
         String snippetId = "first";
         String what = "START";
-        assertTrue( SnippetReader.isDemarcator( snippetId, what, "SNIPPET START first" ) );
-        assertTrue( SnippetReader.isDemarcator( snippetId, what, "SNIPPET start first" ) );
-        assertTrue( SnippetReader.isDemarcator( snippetId, what, "snippet START first" ) );
-        assertTrue( SnippetReader.isDemarcator( snippetId, what, "snippet start first" ) );
-        assertTrue( SnippetReader.isDemarcator( snippetId, what, "<!-- START SNIPPET: first -->" ) );
-        
-        assertFalse( SnippetReader.isDemarcator( snippetId, what, "SNIPPET START First" ) );
-        assertFalse( SnippetReader.isDemarcator( snippetId, what, "SNIPPET START FIRST" ) );
-        assertFalse( SnippetReader.isDemarcator( snippetId, what, "SNIPPET START first_id" ) );
-        assertFalse( SnippetReader.isDemarcator( snippetId, what, "SNIPPET START id_first" ) );
-        
+        assertTrue(SnippetReader.isDemarcator(snippetId, what, "SNIPPET START first"));
+        assertTrue(SnippetReader.isDemarcator(snippetId, what, "SNIPPET start first"));
+        assertTrue(SnippetReader.isDemarcator(snippetId, what, "snippet START first"));
+        assertTrue(SnippetReader.isDemarcator(snippetId, what, "snippet start first"));
+        assertTrue(SnippetReader.isDemarcator(snippetId, what, "<!-- START SNIPPET: first -->"));
+
+        assertFalse(SnippetReader.isDemarcator(snippetId, what, "SNIPPET START First"));
+        assertFalse(SnippetReader.isDemarcator(snippetId, what, "SNIPPET START FIRST"));
+        assertFalse(SnippetReader.isDemarcator(snippetId, what, "SNIPPET START first_id"));
+        assertFalse(SnippetReader.isDemarcator(snippetId, what, "SNIPPET START id_first"));
     }
 }

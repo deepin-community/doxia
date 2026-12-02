@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro.manager;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,38 +16,36 @@ package org.apache.maven.doxia.macro.manager;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro.manager;
+
+import javax.inject.Inject;
 
 import org.apache.maven.doxia.macro.Macro;
+import org.codehaus.plexus.testing.PlexusTest;
+import org.junit.jupiter.api.Test;
 
-import org.codehaus.plexus.PlexusTestCase;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** @author Jason van Zyl */
-public class MacroManagerTest
-    extends PlexusTestCase
-{
+@PlexusTest
+public class MacroManagerTest {
+
+    @Inject
+    private MacroManager mm;
+
     /**
      * Test MacroManager.
      *
      * @throws java.lang.Exception if any.
      */
-    public void testMacroManager()
-        throws Exception
-    {
-        MacroManager mm = lookup( MacroManager.class );
+    @Test
+    public void testMacroManager() throws Exception {
+        assertNotNull(mm);
 
-        assertNotNull( mm );
+        Macro macro = mm.getMacro("snippet");
+        assertNotNull(macro);
 
-        Macro macro = mm.getMacro( "snippet" );
-        assertNotNull( macro );
-
-        try
-        {
-            mm.getMacro( "weirdId" );
-            fail( "should not exist!" );
-        }
-        catch ( MacroNotFoundException macroNotFoundException )
-        {
-            assertNotNull( macroNotFoundException );
-        }
+        assertThrows(MacroNotFoundException.class, () -> mm.getMacro("weirdId"));
     }
 }

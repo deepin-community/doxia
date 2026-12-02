@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
 import java.io.Writer;
 
@@ -30,9 +29,7 @@ import org.apache.maven.doxia.sink.Sink;
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton</a>
  * @since 1.1
  */
-public abstract class AbstractXmlSinkFactory
-    extends AbstractTextSinkFactory
-{
+public abstract class AbstractXmlSinkFactory extends AbstractTextSinkFactory {
     /**
      * Create a text Sink for a given encoding and for a given language identifier.
      *
@@ -44,5 +41,5 @@ public abstract class AbstractXmlSinkFactory
      * @return a Sink for XML output in the given encoding.
      * @see <a href="http://www.w3.org/TR/REC-xml/#sec-lang-tag">http://www.w3.org/TR/REC-xml/#sec-lang-tag</a>
      */
-    protected abstract Sink createSink( Writer writer, String encoding, String languageId );
+    protected abstract Sink createSink(Writer writer, String encoding, String languageId);
 }

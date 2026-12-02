@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser.module;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.parser.module;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser.module;
 
 /**
  * Encapsulate a Doxia exception that indicates that a ParserModule
@@ -25,9 +24,9 @@ package org.apache.maven.doxia.parser.module;
  *
  * @since 1.6
  */
-public class ParserModuleNotFoundException
-    extends Exception
-{
+public class ParserModuleNotFoundException extends Exception {
+    private static final long serialVersionUID = 8717077929507984309L;
+
     /**
      * Construct a new ParserModuleNotFoundException with the
      * specified detail message.
@@ -35,22 +34,20 @@ public class ParserModuleNotFoundException
      * @param message The detailed message.
      * This can later be retrieved by the Throwable.getMessage() method.
      */
-    public ParserModuleNotFoundException( String message )
-    {
-        super( message );
+    public ParserModuleNotFoundException(String message) {
+        super(message);
     }
 
     /**
      * Constructs a new ParserModuleNotFoundException with the specified cause.
-     * The error message is (cause == null ? null : cause.toString() ).
+     * The error message is (cause == null ? null : cause.toString()).
      *
      * @param cause the cause. This can be retrieved later by the
      * Throwable.getCause() method. (A null value is permitted, and indicates
      * that the cause is nonexistent or unknown.)
      */
-    public ParserModuleNotFoundException( Throwable cause )
-    {
-        super( cause );
+    public ParserModuleNotFoundException(Throwable cause) {
+        super(cause);
     }
 
     /**
@@ -63,8 +60,7 @@ public class ParserModuleNotFoundException
      * Throwable.getCause() method. (A null value is permitted, and indicates
      * that the cause is nonexistent or unknown.)
      */
-    public ParserModuleNotFoundException( String message, Throwable cause )
-    {
-        super( message, cause );
+    public ParserModuleNotFoundException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,46 +16,37 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
 import java.io.CharArrayWriter;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.stream.IntStream;
 
 import org.apache.maven.doxia.AbstractModuleTest;
-import org.apache.maven.doxia.logging.PlexusLoggerWrapper;
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.SinkEventAttributes;
-import org.codehaus.plexus.DefaultPlexusContainer;
-import org.codehaus.plexus.util.IOUtil;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.xmlunit.matchers.CompareMatcher.isIdenticalTo;
 
 /**
  * Abstract base class to test sinks.
  */
-public abstract class AbstractSinkTest
-    extends AbstractModuleTest
-{
+public abstract class AbstractSinkTest extends AbstractModuleTest {
     private final CharArrayWriter testWriter = new CharArrayWriter();
     private Sink sink;
 
     /**
      * Resets the writer and creates a new sink with it.
-     *
-     * {@inheritDoc}
-     *
-     * @throws java.lang.Exception if something goes wrong.
      */
-    @Override
-    protected void setUp()
-        throws Exception
-    {
-        super.setUp();
-
+    @BeforeEach
+    protected void setUp() {
         testWriter.reset();
-        sink = createSink( testWriter );
-        sink.enableLogging( new PlexusLoggerWrapper( ( ( DefaultPlexusContainer )getContainer() ).getLogger() ) );
+        sink = createSink(testWriter);
     }
 
     /**
@@ -66,8 +55,7 @@ public abstract class AbstractSinkTest
      * @param xmlFragment XML fragment to wrap
      * @return valid XML
      */
-    protected String wrapXml( String xmlFragment )
-    {
+    protected String wrapXml(String xmlFragment) {
         return xmlFragment;
     }
 
@@ -82,19 +70,15 @@ public abstract class AbstractSinkTest
      *   http://www.w3.org/TR/2000/REC-xml-20001006#sec-comments</a>
      * @since 1.7
      */
-    protected static String toXmlComment( final String comment )
-    {
+    protected static String toXmlComment(final String comment) {
         String processed = comment;
 
-        if ( processed != null )
-        {
-            while ( processed.contains( "--" ) )
-            {
-                processed = processed.replace( "--", "- -" );
+        if (processed != null) {
+            while (processed.contains("--")) {
+                processed = processed.replace("--", "- -");
             }
 
-            if ( processed.endsWith( "-" ) )
-            {
+            if (processed.endsWith("-")) {
                 processed += " ";
             }
         }
@@ -117,80 +101,76 @@ public abstract class AbstractSinkTest
      * @see #getTestWriter(String)
      * @see #getXmlTestWriter(String)
      */
-    public final void testTestDocument() throws IOException
-    {
-        Writer writer = ( isXmlSink() ? getXmlTestWriter( "testDocument" ) : getTestWriter( "testDocument" ) );
-        Sink testSink = createSink( writer );
+    @Test
+    public final void testTestDocument() throws IOException {
+        Writer writer = (isXmlSink() ? getXmlTestWriter("testDocument") : getTestWriter("testDocument"));
+        Sink testSink = createSink(writer);
 
-        try
-        {
-            SinkTestDocument.generate( testSink );
-        }
-        finally
-        {
+        try {
+            SinkTestDocument.generate(testSink);
+        } finally {
             testSink.close();
-            IOUtil.close( writer );
         }
     }
 
     /**
-     * Checks that the sequence <code>[title(), text( title ), title_()]</code>,
+     * Checks that the sequence <code>[title(), text(title), title_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getTitleBlock getTitleBlock}( title ).
+     * {@link #getTitleBlock getTitleBlock}(title).
      */
-    public void testTitle()
-    {
+    @Test
+    public void testTitle() {
         String title = "Grodek";
         sink.title();
-        sink.text( title );
+        sink.text(title);
         sink.title_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getTitleBlock( title );
+        String expected = getTitleBlock(title);
 
-        assertEquals( "Wrong title!", expected, actual );
+        assertEquals(expected, actual, "Wrong title!");
     }
 
     /**
-     * Checks that the sequence <code>[author(), text( author ), author_()]
+     * Checks that the sequence <code>[author(), text(author), author_()]
      * </code>, invoked on the current sink, produces the same result as
-     * {@link #getAuthorBlock getAuthorBlock}( author ).
+     * {@link #getAuthorBlock getAuthorBlock}(author).
      */
-    public void testAuthor()
-    {
+    @Test
+    public void testAuthor() {
         String author = "Georg_Trakl";
         sink.author();
-        sink.text( author );
+        sink.text(author);
         sink.author_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getAuthorBlock( author );
+        String expected = getAuthorBlock(author);
 
-        assertEquals( "Wrong author!", expected, actual );
+        assertEquals(expected, actual, "Wrong author!");
     }
 
     /**
-     * Checks that the sequence <code>[date(), text( date ), date_()]</code>,
+     * Checks that the sequence <code>[date(), text(date), date_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getDateBlock getDateBlock}( date ).
+     * {@link #getDateBlock getDateBlock}(date).
      */
-    public void testDate()
-    {
+    @Test
+    public void testDate() {
         String date = "1914";
         sink.date();
-        sink.text( date );
+        sink.text(date);
         sink.date_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getDateBlock( date );
+        String expected = getDateBlock(date);
 
-        assertEquals( "Wrong date!", expected, actual );
+        assertEquals(expected, actual, "Wrong date!");
     }
 
     /**
@@ -198,17 +178,17 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getHeadBlock getHeadBlock()}.
      */
-    public void testHead()
-    {
+    @Test
+    public void testHead() {
         sink.head();
         sink.head_();
         sink.flush();
         sink.close();
 
-        String actual = normalizeLineEnds( testWriter.toString() );
-        String expected = normalizeLineEnds( getHeadBlock() );
+        String actual = normalizeLineEnds(testWriter.toString());
+        String expected = normalizeLineEnds(getHeadBlock());
 
-        assertEquals( "Wrong head!", expected, actual );
+        assertEquals(expected, actual, "Wrong head!");
     }
 
     /**
@@ -216,8 +196,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getBodyBlock getBodyBlock()}.
      */
-    public void testBody()
-    {
+    @Test
+    public void testBody() {
         sink.body();
         sink.body_();
         sink.flush();
@@ -226,7 +206,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getBodyBlock();
 
-        assertEquals( "Wrong body!", expected, actual );
+        assertEquals(expected, actual, "Wrong body!");
     }
 
     /**
@@ -234,8 +214,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getArticleBlock getArticleBlock()}.
      */
-    public void testArticle()
-    {
+    @Test
+    public void testArticle() {
         sink.article();
         sink.article_();
         sink.flush();
@@ -244,7 +224,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getArticleBlock();
 
-        assertEquals( "Wrong article!", expected, actual );
+        assertEquals(expected, actual, "Wrong article!");
     }
 
     /**
@@ -252,8 +232,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getNavigationBlock getNavigationBlock()}.
      */
-    public void testNavigation()
-    {
+    @Test
+    public void testNavigation() {
         sink.navigation();
         sink.navigation_();
         sink.flush();
@@ -262,7 +242,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getNavigationBlock();
 
-        assertEquals( "Wrong navigation!", expected, actual );
+        assertEquals(expected, actual, "Wrong navigation!");
     }
 
     /**
@@ -270,8 +250,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getSidebarBlock getSidebarBlock()}.
      */
-    public void testSidebar()
-    {
+    @Test
+    public void testSidebar() {
         sink.sidebar();
         sink.sidebar_();
         sink.flush();
@@ -280,43 +260,43 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getSidebarBlock();
 
-        assertEquals( "Wrong sidebar!", expected, actual );
+        assertEquals(expected, actual, "Wrong sidebar!");
     }
 
     /**
-     * Checks that the sequence <code>[sectionTitle(), text( title ),
+     * Checks that the sequence <code>[sectionTitle(), text(title),
      * sectionTitle_()]</code>, invoked on the current sink, produces
      * the same result as
-     * {@link #getSectionTitleBlock getSectionTitleBlock}( title ).
+     * {@link #getSectionTitleBlock getSectionTitleBlock}(title).
      */
-    public void testSectionTitle()
-    {
+    @Test
+    public void testSectionTitle() {
         String title = "Title";
         sink.sectionTitle();
-        sink.text( title );
+        sink.text(title);
         sink.sectionTitle_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getSectionTitleBlock( title );
+        String expected = getSectionTitleBlock(title);
 
-        assertEquals( "Wrong sectionTitle!", expected, actual );
+        assertEquals(expected, actual, "Wrong sectionTitle!");
     }
 
     /**
      * Checks that the sequence <code>[section1(), sectionTitle1(),
-     * text( title ), sectionTitle1_(), section1_()]</code>,
+     * text(title), sectionTitle1_(), section1_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getSection1Block getSection1Block}( title ).
+     * {@link #getSection1Block getSection1Block}(title).
      */
-    public void testSection1()
-    {
+    @Test
+    public void testSection1() {
         String title = "Title1";
         sink.section1();
         sink.header();
         sink.sectionTitle1();
-        sink.text( title );
+        sink.text(title);
         sink.sectionTitle1_();
         sink.header_();
         sink.section1_();
@@ -324,24 +304,24 @@ public abstract class AbstractSinkTest
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getSection1Block( title );
+        String expected = getSection1Block(title);
 
-        assertEquals( "Wrong section1 block!", expected, actual );
+        assertEquals(expected, actual, "Wrong section1 block!");
     }
 
     /**
      * Checks that the sequence <code>[section2(), sectionTitle2(),
-     * text( title ), sectionTitle2_(), section2_()]</code>,
+     * text(title), sectionTitle2_(), section2_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getSection2Block getSection2Block}( title ).
+     * {@link #getSection2Block getSection2Block}(title).
      */
-    public void testSection2()
-    {
+    @Test
+    public void testSection2() {
         String title = "Title2";
         sink.section2();
         sink.header();
         sink.sectionTitle2();
-        sink.text( title );
+        sink.text(title);
         sink.sectionTitle2_();
         sink.header_();
         sink.section2_();
@@ -349,24 +329,24 @@ public abstract class AbstractSinkTest
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getSection2Block( title );
+        String expected = getSection2Block(title);
 
-        assertEquals( "Wrong section2 block!", expected, actual );
+        assertEquals(expected, actual, "Wrong section2 block!");
     }
 
     /**
      * Checks that the sequence <code>[section3(), sectionTitle3(),
-     * text( title ), sectionTitle3_(), section3_()]</code>,
+     * text(title), sectionTitle3_(), section3_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getSection3Block getSection3Block}( title ).
+     * {@link #getSection3Block getSection3Block}(title).
      */
-    public void testSection3()
-    {
+    @Test
+    public void testSection3() {
         String title = "Title3";
         sink.section3();
         sink.header();
         sink.sectionTitle3();
-        sink.text( title );
+        sink.text(title);
         sink.sectionTitle3_();
         sink.header_();
         sink.section3_();
@@ -374,25 +354,25 @@ public abstract class AbstractSinkTest
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getSection3Block( title );
+        String expected = getSection3Block(title);
 
-        assertEquals( "Wrong section3 block!", expected, actual );
+        assertEquals(expected, actual, "Wrong section3 block!");
     }
 
     /**
      * Checks that the sequence <code>[section4(), sectionTitle4(),
-     * text( title ), sectionTitle4_(), section4_()]</code>,
+     * text(title), sectionTitle4_(), section4_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getSection4Block getSection4Block}( title ).
+     * {@link #getSection4Block getSection4Block}(title).
      *
      */
-    public void testSection4()
-    {
+    @Test
+    public void testSection4() {
         String title = "Title4";
         sink.section4();
         sink.header();
         sink.sectionTitle4();
-        sink.text( title );
+        sink.text(title);
         sink.sectionTitle4_();
         sink.header_();
         sink.section4_();
@@ -400,24 +380,24 @@ public abstract class AbstractSinkTest
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getSection4Block( title );
+        String expected = getSection4Block(title);
 
-        assertEquals( "Wrong section4 block!", expected, actual );
+        assertEquals(expected, actual, "Wrong section4 block!");
     }
 
     /**
      * Checks that the sequence <code>[section5(), sectionTitle5(),
-     * text( title ), sectionTitle5_(), section5_()]</code>,
+     * text(title), sectionTitle5_(), section5_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getSection5Block getSection5Block}( title ).
+     * {@link #getSection5Block getSection5Block}(title).
      */
-    public void testSection5()
-    {
+    @Test
+    public void testSection5() {
         String title = "Title5";
         sink.section5();
         sink.header();
         sink.sectionTitle5();
-        sink.text( title );
+        sink.text(title);
         sink.sectionTitle5_();
         sink.header_();
         sink.section5_();
@@ -425,9 +405,34 @@ public abstract class AbstractSinkTest
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getSection5Block( title );
+        String expected = getSection5Block(title);
 
-        assertEquals( "Wrong section5 block!", expected, actual );
+        assertEquals(expected, actual, "Wrong section5 block!");
+    }
+
+    /**
+     * Checks that the sequence <code>[section6(), sectionTitle6(),
+     * text(title), sectionTitle6_(), section6_()]</code>,
+     * invoked on the current sink, produces the same result as
+     * {@link #getSection6Block}.
+     */
+    @Test
+    public void testSection6() {
+        String title = "Title6";
+        sink.section6();
+        sink.header();
+        sink.sectionTitle6();
+        sink.text(title);
+        sink.sectionTitle6_();
+        sink.header_();
+        sink.section6_();
+        sink.flush();
+        sink.close();
+
+        String actual = testWriter.toString();
+        String expected = getSection6Block(title);
+
+        assertEquals(expected, actual, "Wrong section6 block!");
     }
 
     /**
@@ -435,8 +440,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getHeaderBlock getHeaderBlock()}.
      */
-    public void testHeader()
-    {
+    @Test
+    public void testHeader() {
         sink.header();
         sink.header_();
         sink.flush();
@@ -445,7 +450,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getHeaderBlock();
 
-        assertEquals( "Wrong header!", expected, actual );
+        assertEquals(expected, actual, "Wrong header!");
     }
 
     /**
@@ -453,8 +458,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getContentBlock getContentBlock()}.
      */
-    public void testContent()
-    {
+    @Test
+    public void testContent() {
         sink.content();
         sink.content();
         sink.content_();
@@ -465,7 +470,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getContentBlock();
 
-        assertEquals( "Wrong content!", expected, actual );
+        assertEquals(expected, actual, "Wrong content!");
     }
 
     /**
@@ -473,8 +478,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getHeaderBlock getHeaderBlock()}.
      */
-    public void testFooter()
-    {
+    @Test
+    public void testFooter() {
         sink.footer();
         sink.footer_();
         sink.flush();
@@ -483,75 +488,75 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getFooterBlock();
 
-        assertEquals( "Wrong footer!", expected, actual );
+        assertEquals(expected, actual, "Wrong footer!");
     }
 
     /**
-     * Checks that the sequence <code>[list(), listItem(), text( item ),
+     * Checks that the sequence <code>[list(), listItem(), text(item),
      * listItem_(), list_()]</code>, invoked on the current sink, produces
-     * the same result as {@link #getListBlock getListBlock}( item ).
+     * the same result as {@link #getListBlock getListBlock}(item).
      *
      */
-    public void testList()
-    {
+    @Test
+    public void testList() {
         String item = "list_item";
         sink.list();
         sink.listItem();
-        sink.text( item );
+        sink.text(item);
         sink.listItem_();
         sink.list_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getListBlock( item );
+        String expected = getListBlock(item);
 
-        assertEquals( "Wrong list!", expected, actual );
+        assertEquals(expected, actual, "Wrong list!");
     }
 
     /**
      * Checks that the sequence <code>
-     * [numberedList( Sink.NUMBERING_LOWER_ROMAN ), numberedListItem(),
-     * text( item ), numberedListItem_(), numberedList_()]</code>,
+     * [numberedList(Sink.NUMBERING_LOWER_ROMAN), numberedListItem(),
+     * text(item), numberedListItem_(), numberedList_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getNumberedListBlock getNumberedListBlock}( item ).
+     * {@link #getNumberedListBlock getNumberedListBlock}(item).
      */
-    public void testNumberedList()
-    {
+    @Test
+    public void testNumberedList() {
         String item = "numbered_list_item";
-        sink.numberedList( Sink.NUMBERING_LOWER_ROMAN );
+        sink.numberedList(Sink.NUMBERING_LOWER_ROMAN);
         sink.numberedListItem();
-        sink.text( item );
+        sink.text(item);
         sink.numberedListItem_();
         sink.numberedList_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getNumberedListBlock( item );
+        String expected = getNumberedListBlock(item);
 
-        assertEquals( "Wrong numbered list!", expected, actual );
+        assertEquals(expected, actual, "Wrong numbered list!");
     }
 
     /**
      * Checks that the sequence <code>[definitionList(), definitionListItem(),
-     * definedTerm(), text( definum ), definedTerm_(), definition(),
-     * text( definition ), definition_(), definitionListItem_(),
+     * definedTerm(), text(definum), definedTerm_(), definition(),
+     * text(definition), definition_(), definitionListItem_(),
      * definitionList_()]</code>, invoked on the current sink, produces the same
      * result as {@link #getDefinitionListBlock getDefinitionListBlock}
-     * ( definum, definition ).
+     * (definum, definition).
      */
-    public void testDefinitionList()
-    {
+    @Test
+    public void testDefinitionList() {
         String definum = "definum";
         String definition = "definition";
         sink.definitionList();
         sink.definitionListItem();
         sink.definedTerm();
-        sink.text( definum );
+        sink.text(definum);
         sink.definedTerm_();
         sink.definition();
-        sink.text( definition );
+        sink.text(definition);
         sink.definition_();
         sink.definitionListItem_();
         sink.definitionList_();
@@ -559,268 +564,308 @@ public abstract class AbstractSinkTest
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getDefinitionListBlock( definum, definition );
+        String expected = getDefinitionListBlock(definum, definition);
 
-        assertEquals( "Wrong definition list!", expected, actual );
+        assertEquals(expected, actual, "Wrong definition list!");
     }
 
     /**
-     * Checks that the sequence <code>[figure(), figureGraphics( source ),
-     * figureCaption(), text( caption ), figureCaption_(), figure_()]</code>,
+     * Checks that the sequence <code>[figure(), figureGraphics(source),
+     * figureCaption(), text(caption), figureCaption_(), figure_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getFigureBlock getFigureBlock}( source, caption ).
+     * {@link #getFigureBlock getFigureBlock}(source, caption).
      */
-    public void testFigure()
-    {
+    @Test
+    public void testFigure() {
         String source = "figure.jpg";
         String caption = "Figure_caption";
         sink.figure();
-        sink.figureGraphics( source );
+        sink.figureGraphics(source);
         sink.figureCaption();
-        sink.text( caption );
+        sink.text(caption);
         sink.figureCaption_();
         sink.figure_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getFigureBlock( source, caption );
+        String expected = getFigureBlock(source, caption);
 
-        if ( isXmlSink() )
-        {
-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
-        }
-        else
-        {
-            assertEquals( actual, expected );
+        if (isXmlSink()) {
+            assertThat(wrapXml(actual), isIdenticalTo(wrapXml(expected)));
+        } else {
+            assertEquals(expected, actual);
         }
     }
 
-
-    public void testFigureWithoutCaption()
-    {
+    @Test
+    public void testFigureWithoutCaption() {
         String source = "figure.jpg";
         sink.figure();
-        sink.figureGraphics( source );
+        sink.figureGraphics(source);
         sink.figure_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getFigureBlock( source, null );
+        String expected = getFigureBlock(source, null);
 
-        if ( isXmlSink() )
-        {
-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
-        }
-        else
-        {
-            assertEquals( actual, expected );
+        if (isXmlSink()) {
+            assertThat(wrapXml(actual), isIdenticalTo(wrapXml(expected)));
+        } else {
+            assertEquals(expected, actual);
         }
     }
-    public void testFigureFromUrl()
-    {
+
+    @Test
+    public void testFigureFromUrl() {
         String source = "http://www.gravatar.com/avatar/cdbe99fe3d6af6a18dd8c35b0687a50b?d=mm&s=60";
         sink.figure();
-        sink.figureGraphics( source );
+        sink.figureGraphics(source);
         sink.figure_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getFigureBlock( source, null );
+        String expected = getFigureBlock(source, null);
 
-        if ( isXmlSink() )
-        {
-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
-        }
-        else
-        {
-            assertEquals( actual, expected );
+        if (isXmlSink()) {
+            assertThat(wrapXml(actual), isIdenticalTo(wrapXml(expected)));
+        } else {
+            assertEquals(expected, actual);
         }
     }
 
     /**
      * Checks that the sequence <code>[table(),
-     * tableRows( Sink.JUSTIFY_CENTER, false ), tableRow(), tableCell(),
-     * text( cell ), tableCell_(), tableRow_(), tableRows_(), tableCaption(),
-     * text( caption ), tableCaption_(), table_()]</code>,
+     * tableRows(Sink.JUSTIFY_CENTER, false), tableRow(), tableCell(),
+     * text(cell), tableCell_(), tableRow_(), tableRows_(), tableCaption(),
+     * text(caption), tableCaption_(), table_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getTableBlock getTableBlock}( cell, caption ).
+     * {@link #getTableBlock getTableBlock}(cell, caption).
      */
-    public void testTable()
-    {
+    @Test
+    public void testTable() {
         String cell = "cell";
         String caption = "Table_caption";
-        int[] justify = { Sink.JUSTIFY_CENTER };
+        int[] justify = {Sink.JUSTIFY_CENTER};
         sink.table();
-        sink.tableRows( justify, false );
+        sink.tableRows(justify, false);
         sink.tableRow();
         sink.tableCell();
-        sink.text( cell );
+        sink.text(cell);
         sink.tableCell_();
         sink.tableRow_();
         sink.tableRows_();
         sink.tableCaption();
-        sink.text( caption );
+        sink.text(caption);
         sink.tableCaption_();
         sink.table_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getTableBlock( cell, caption );
+        String expected = getTableBlock(cell, caption);
 
-        if ( isXmlSink() )
-        {
-            assertThat ( wrapXml( actual ), isIdenticalTo( wrapXml( expected ) ));
-        }
-        else
-        {
-            assertEquals( actual, expected );
+        if (isXmlSink()) {
+            assertThat(wrapXml(actual), isIdenticalTo(wrapXml(expected)));
+        } else {
+            assertEquals(expected, actual);
         }
     }
 
     /**
-     * Checks that the sequence <code>[paragraph(), text( text ),
-     * paragraph_()]</code>, invoked on the current sink, produces
-     * the same result as {@link #getParagraphBlock getParagraphBlock}( text ).
+     * Checks that the sequence of table with header methods
+     * invoked on the current sink, produces the same result as
+     * {@link #getTableWithHeaderBlock(String...)}.
      */
-    public void testParagraph()
-    {
+    @Test
+    public void testTableWithHeader() {
+        int[] justify = {Sink.JUSTIFY_LEFT, Sink.JUSTIFY_RIGHT, Sink.JUSTIFY_CENTER};
+        sink.table();
+        sink.tableRows(justify, false);
+        try (IntStream cellStream = getCellStreamForNewRow(3)) {
+            cellStream.forEach(col -> {
+                sink.tableHeaderCell();
+                sink.text("header_" + col);
+                sink.tableHeaderCell_();
+            });
+        }
+        try (IntStream cellStream = getCellStreamForNewRow(3)) {
+            cellStream.forEach(col -> {
+                sink.tableCell();
+                sink.text("row1_" + col);
+                sink.tableCell_();
+            });
+        }
+        try (IntStream cellStream = getCellStreamForNewRow(3)) {
+            cellStream.forEach(col -> {
+                sink.tableCell();
+                sink.text("row2_" + col);
+                sink.tableCell_();
+            });
+        }
+
+        sink.tableRows_();
+        sink.table_();
+        sink.flush();
+        sink.close();
+
+        String actual = testWriter.toString();
+        String expected = getTableWithHeaderBlock("header_", "row1_", "row2_");
+
+        if (isXmlSink()) {
+            assertThat(wrapXml(actual), isIdenticalTo(wrapXml(expected)));
+        } else {
+            assertEquals(expected, actual);
+        }
+    }
+
+    private IntStream getCellStreamForNewRow(int numColumns) {
+        sink.tableRow();
+        return IntStream.range(0, numColumns).onClose(() -> sink.tableRow_());
+    }
+
+    /**
+     * Checks that the sequence <code>[paragraph(), text(text),
+     * paragraph_()]</code>, invoked on the current sink, produces
+     * the same result as {@link #getParagraphBlock getParagraphBlock}(text).
+     */
+    @Test
+    public void testParagraph() {
         String text = "Text";
         sink.paragraph();
-        sink.text( text );
+        sink.text(text);
         sink.paragraph_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getParagraphBlock( text );
+        String expected = getParagraphBlock(text);
 
-        assertEquals( "Wrong paragraph!", expected, actual );
+        assertEquals(expected, actual, "Wrong paragraph!");
     }
 
     /**
-     * Checks that the sequence <code>[data(), text( text ),
+     * Checks that the sequence <code>[data(), text(text),
      * data_()]</code>, invoked on the current sink, produces
-     * the same result as {@link #getDataBlock getDataBlock}( text ).
+     * the same result as {@link #getDataBlock getDataBlock}(text).
      */
-    public void testData()
-    {
+    @Test
+    public void testData() {
         String value = "Value";
         String text = "Text";
-        sink.data( value );
-        sink.text( text );
+        sink.data(value);
+        sink.text(text);
         sink.data_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getDataBlock( value, text );
+        String expected = getDataBlock(value, text);
 
-        assertEquals( "Wrong data!", expected, actual );
+        assertEquals(expected, actual, "Wrong data!");
     }
 
     /**
-     * Checks that the sequence <code>[time(), text( text ),
+     * Checks that the sequence <code>[time(), text(text),
      * time_()]</code>, invoked on the current sink, produces
-     * the same result as {@link #getTimeBlock getTimeBlock}( text ).
+     * the same result as {@link #getTimeBlock getTimeBlock}(text).
      */
-    public void testTime()
-    {
+    @Test
+    public void testTime() {
         String datetime = "DateTime";
         String text = "Text";
-        sink.time( datetime );
-        sink.text( text );
+        sink.time(datetime);
+        sink.text(text);
         sink.time_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getTimeBlock( datetime, text );
+        String expected = getTimeBlock(datetime, text);
 
-        assertEquals( "Wrong time!", expected, actual );
+        assertEquals(expected, actual, "Wrong time!");
     }
 
     /**
-     * Checks that the sequence <code>[address(), text( text ),
+     * Checks that the sequence <code>[address(), text(text),
      * address_()]</code>, invoked on the current sink, produces
-     * the same result as {@link #getAddressBlock getAddressBlock}( text ).
+     * the same result as {@link #getAddressBlock getAddressBlock}(text).
      */
-    public void testAddress()
-    {
+    @Test
+    public void testAddress() {
         String text = "Text";
         sink.address();
-        sink.text( text );
+        sink.text(text);
         sink.address_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getAddressBlock( text );
+        String expected = getAddressBlock(text);
 
-        assertEquals( "Wrong address!", expected, actual );
+        assertEquals(expected, actual, "Wrong address!");
     }
 
     /**
-     * Checks that the sequence <code>[blockquote(), text( text ),
+     * Checks that the sequence <code>[blockquote(), text(text),
      * blockquote_()]</code>, invoked on the current sink, produces
-     * the same result as {@link #getBlockquoteBlock}( text ).
+     * the same result as {@link #getBlockquoteBlock}(text).
      */
-    public void testBlockquote()
-    {
+    @Test
+    public void testBlockquote() {
         String text = "Text";
         sink.blockquote();
-        sink.text( text );
+        sink.text(text);
         sink.blockquote_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getBlockquoteBlock( text );
+        String expected = getBlockquoteBlock(text);
 
-        assertEquals( "Wrong blockquote!", expected, actual );
+        assertEquals(expected, actual, "Wrong blockquote!");
     }
 
     /**
-     * Checks that the sequence <code>[division(), text( text ),
+     * Checks that the sequence <code>[division(), text(text),
      * division_()]</code>, invoked on the current sink, produces
-     * the same result as {@link #getDivisionBlock getDivisionBlock}( text ).
+     * the same result as {@link #getDivisionBlock getDivisionBlock}(text).
      */
-    public void testDivider()
-    {
+    @Test
+    public void testDivider() {
         String text = "Text";
         sink.division();
-        sink.text( text );
+        sink.text(text);
         sink.division_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getDivisionBlock( text );
+        String expected = getDivisionBlock(text);
 
-        assertEquals( "Wrong division!", expected, actual );
+        assertEquals(expected, actual, "Wrong division!");
     }
 
     /**
-     * Checks that the sequence <code>[verbatim( SinkEventAttributeSet.BOXED ), text( text ),
+     * Checks that the sequence <code>[verbatim(SinkEventAttributeSet.SOURCE), text(text),
      * verbatim_()]</code>, invoked on the current sink, produces the
-     * same result as {@link #getVerbatimBlock getVerbatimBlock}( text ).
+     * same result as {@link #getVerbatimSourceBlock getVerbatimSourceBlock}(text).
      */
-    public void testVerbatim()
-    {
+    @Test
+    public void testVerbatimSource() {
         String text = "Text";
-        sink.verbatim( SinkEventAttributeSet.BOXED );
-        sink.text( text );
+        sink.verbatim(SinkEventAttributeSet.SOURCE);
+        sink.text(text);
         sink.verbatim_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getVerbatimBlock( text );
+        String expected = getVerbatimSourceBlock(text);
 
-        assertEquals( "Wrong verbatim!", expected, actual );
+        assertEquals(expected, actual, "Wrong verbatim!");
     }
 
     /**
@@ -828,8 +873,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getHorizontalRuleBlock getHorizontalRuleBlock()}.
      */
-    public void testHorizontalRule()
-    {
+    @Test
+    public void testHorizontalRule() {
         sink.horizontalRule();
         sink.flush();
         sink.close();
@@ -837,7 +882,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getHorizontalRuleBlock();
 
-        assertEquals( "Wrong horizontal rule!", expected, actual );
+        assertEquals(expected, actual, "Wrong horizontal rule!");
     }
 
     /**
@@ -845,8 +890,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getPageBreakBlock getPageBreakBlock()}.
      */
-    public void testPageBreak()
-    {
+    @Test
+    public void testPageBreak() {
         sink.pageBreak();
         sink.flush();
         sink.close();
@@ -854,128 +899,128 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getPageBreakBlock();
 
-        assertEquals( "Wrong pageBreak!", expected, actual );
+        assertEquals(expected, actual, "Wrong pageBreak!");
     }
 
     /**
-     * Checks that the sequence <code>[anchor( anchor ), text( anchor ),
+     * Checks that the sequence <code>[anchor(anchor), text(anchor),
      * anchor_()]</code>, invoked on the current sink, produces the same
-     * result as {@link #getAnchorBlock getAnchorBlock}( anchor ).
+     * result as {@link #getAnchorBlock getAnchorBlock}(anchor).
      */
-    public void testAnchor()
-    {
+    @Test
+    public void testAnchor() {
         String anchor = "Anchor";
-        sink.anchor( anchor );
-        sink.text( anchor );
+        sink.anchor(anchor);
+        sink.text(anchor);
         sink.anchor_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getAnchorBlock( anchor );
+        String expected = getAnchorBlock(anchor);
 
-        assertEquals( "Wrong anchor!", expected, actual );
+        assertEquals(expected, actual, "Wrong anchor!");
     }
 
     /**
-     * Checks that the sequence <code>[link( link ), text( text ),
+     * Checks that the sequence <code>[link(link), text(text),
      * link_()]</code>, invoked on the current sink, produces the same
-     * result as {@link #getLinkBlock getLinkBlock}( link, text ).
+     * result as {@link #getLinkBlock getLinkBlock}(link, text).
      */
-    public void testLink()
-    {
+    @Test
+    public void testLink() {
         String link = "#Link";
         String text = "Text";
-        sink.link( link );
-        sink.text( text );
+        sink.link(link);
+        sink.text(text);
         sink.link_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getLinkBlock( link, text );
+        String expected = getLinkBlock(link, text);
 
-        assertEquals( "Wrong link!", expected, actual );
+        assertEquals(expected, actual, "Wrong link!");
     }
 
     /**
-     * Checks that the sequence <code>[inline(), text( text ), inline_()]</code>,
+     * Checks that the sequence <code>[inline(), text(text), inline_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getInlineBlock getInlineBlock}( text ).
+     * {@link #getInlineBlock getInlineBlock}(text).
      */
-    public void testInline()
-    {
+    @Test
+    public void testInline() {
         String text = "Inline";
         sink.inline();
-        sink.text( text );
+        sink.text(text);
         sink.inline_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getInlineBlock( text );
+        String expected = getInlineBlock(text);
 
-        assertEquals( "Wrong inline!", expected, actual );
+        assertEquals(expected, actual, "Wrong inline!");
     }
 
     /**
-     * Checks that the sequence <code>[inline(bold), text( text ), inline_()]</code>,
+     * Checks that the sequence <code>[inline(bold), text(text), inline_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getInlineBoldBlock getInlineBoldBlock}( text ).
+     * {@link #getInlineBoldBlock getInlineBoldBlock}(text).
      */
-    public void testInlineBold()
-    {
+    @Test
+    public void testInlineBold() {
         String text = "InlineBold";
-        sink.inline( SinkEventAttributeSet.Semantics.BOLD );
-        sink.text( text );
+        sink.inline(SinkEventAttributeSet.Semantics.BOLD);
+        sink.text(text);
         sink.inline_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getInlineBoldBlock( text );
+        String expected = getInlineBoldBlock(text);
 
-        assertEquals( "Wrong inline bold!", expected, actual );
+        assertEquals(expected, actual, "Wrong inline bold!");
     }
 
     /**
-     * Checks that the sequence <code>[inline(italic), text( text ), inline_()]</code>,
+     * Checks that the sequence <code>[inline(italic), text(text), inline_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getInlineBoldBlock getInlineBoldBlock}( text ).
+     * {@link #getInlineBoldBlock getInlineBoldBlock}(text).
      */
-    public void testInlineItalic()
-    {
+    @Test
+    public void testInlineItalic() {
         String text = "InlineItalic";
-        sink.inline( SinkEventAttributeSet.Semantics.ITALIC );
-        sink.text( text );
+        sink.inline(SinkEventAttributeSet.Semantics.ITALIC);
+        sink.text(text);
         sink.inline_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getInlineItalicBlock( text );
+        String expected = getInlineItalicBlock(text);
 
-        assertEquals( "Wrong inline italic!", expected, actual );
+        assertEquals(expected, actual, "Wrong inline italic!");
     }
 
     /**
-     * Checks that the sequence <code>[inline(code), text( text ), inline_()]</code>,
+     * Checks that the sequence <code>[inline(code), text(text), inline_()]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getInlineBoldBlock getInlineBoldBlock}( text ).
+     * {@link #getInlineBoldBlock getInlineBoldBlock}(text).
      */
-    public void testInlineCode()
-    {
+    @Test
+    public void testInlineCode() {
         String text = "InlineCode";
-        sink.inline( SinkEventAttributeSet.Semantics.CODE );
-        sink.text( text );
+        sink.inline(SinkEventAttributeSet.Semantics.CODE);
+        sink.text(text);
         sink.inline_();
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getInlineCodeBlock( text );
+        String expected = getInlineCodeBlock(text);
 
-        assertEquals( "Wrong inline code!", expected, actual );
+        assertEquals(expected, actual, "Wrong inline code!");
     }
 
     /**
@@ -983,8 +1028,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getLineBreakBlock getLineBreakBlock()}.
      */
-    public void testLineBreak()
-    {
+    @Test
+    public void testLineBreak() {
         sink.lineBreak();
         sink.flush();
         sink.close();
@@ -992,7 +1037,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getLineBreakBlock();
 
-        assertEquals( "Wrong lineBreak!", expected, actual );
+        assertEquals(expected, actual, "Wrong lineBreak!");
     }
 
     /**
@@ -1000,8 +1045,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getLineBreakOpportunityBlock getLineBreakOpportunityBlock()}.
      */
-    public void testLineBreakOpportunity()
-    {
+    @Test
+    public void testLineBreakOpportunity() {
         sink.lineBreakOpportunity();
         sink.flush();
         sink.close();
@@ -1009,7 +1054,7 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getLineBreakOpportunityBlock();
 
-        assertEquals( "Wrong lineBreakOpportunity!", expected, actual );
+        assertEquals(expected, actual, "Wrong lineBreakOpportunity!");
     }
 
     /**
@@ -1017,8 +1062,8 @@ public abstract class AbstractSinkTest
      * invoked on the current sink, produces the same result as
      * {@link #getNonBreakingSpaceBlock getNonBreakingSpaceBlock()}.
      */
-    public void testNonBreakingSpace()
-    {
+    @Test
+    public void testNonBreakingSpace() {
         sink.nonBreakingSpace();
         sink.flush();
         sink.close();
@@ -1026,76 +1071,75 @@ public abstract class AbstractSinkTest
         String actual = testWriter.toString();
         String expected = getNonBreakingSpaceBlock();
 
-        assertEquals( "Wrong nonBreakingSpace!", expected, actual );
+        assertEquals(expected, actual, "Wrong nonBreakingSpace!");
     }
 
     /**
-     * Checks that the sequence <code>[text( text )]</code>,
+     * Checks that the sequence <code>[text(text)]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getTextBlock getTextBlock()}.
+     * {@link #getTextBlock getTextBlock()}(text).
      */
-    public void testText()
-    {
+    @Test
+    public void testText() {
         String text = "~,_=,_-,_+,_*,_[,_],_<,_>,_{,_},_\\";
-        sink.text( text );
+        sink.text(text);
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getTextBlock( text );
+        String expected = getTextBlock(text);
 
-        assertEquals( "Wrong text!", expected, actual );
+        assertEquals(expected, actual, "Wrong text!");
     }
 
     /**
-     * Checks that the sequence <code>[rawText( text )]</code>,
+     * Checks that the sequence <code>[rawText(text)]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getRawTextBlock getRawTextBlock}( text ).
+     * {@link #getRawTextBlock getRawTextBlock}(text).
      */
-    public void testRawText()
-    {
+    @Test
+    public void testRawText() {
         String text = "~,_=,_-,_+,_*,_[,_],_<,_>,_{,_},_\\";
-        sink.rawText( text );
+        sink.rawText(text);
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getRawTextBlock( text );
+        String expected = getRawTextBlock(text);
 
-        assertEquals( "Wrong rawText!", expected, actual );
+        assertEquals(expected, actual, "Wrong rawText!");
     }
 
     /**
      * Checks that the sequence <code>[comment(comment)]</code>,
      * invoked on the current sink, produces the same result as
-     * {@link #getCommentBlock getCommentBlock}( comment ).
+     * {@link #getCommentBlock getCommentBlock}(comment).
      * @since 1.1.1
      */
-    public void testComment()
-    {
+    @Test
+    public void testComment() {
         String comment = "Simple comment with ----";
-        sink.comment( comment );
+        sink.comment(comment);
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
-        String expected = getCommentBlock( comment );
+        String expected = getCommentBlock(comment);
 
-        assertEquals( "Wrong comment!", expected, actual );
+        assertEquals(expected, actual, "Wrong comment!");
 
         testWriter.reset();
-        sink = createSink( testWriter );
-        sink.enableLogging( new PlexusLoggerWrapper( ( ( DefaultPlexusContainer )getContainer() ).getLogger() ) );
+        sink = createSink(testWriter);
 
         comment = "-";
-        sink.comment( comment );
+        sink.comment(comment);
         sink.flush();
         sink.close();
 
         actual = testWriter.toString();
-        expected = getCommentBlock( comment );
+        expected = getCommentBlock(comment);
 
-        assertEquals( "Wrong comment!", expected, actual );
+        assertEquals(expected, actual, "Wrong comment!");
     }
 
     // ----------------------------------------------------------------------
@@ -1106,8 +1150,7 @@ public abstract class AbstractSinkTest
      * Returns the sink that is currently being tested.
      * @return The current test sink.
      */
-    protected Sink getSink()
-    {
+    protected Sink getSink() {
         return sink;
     }
 
@@ -1115,8 +1158,7 @@ public abstract class AbstractSinkTest
      * Returns a String representation of all events that have been written to the sink.
      * @return The Sink content as a String.
      */
-    protected String getSinkContent()
-    {
+    protected String getSinkContent() {
         return testWriter.toString();
     }
 
@@ -1124,8 +1166,7 @@ public abstract class AbstractSinkTest
      * Returns the directory where all sink test output will go.
      * @return The test output directory.
      */
-    protected String getOutputDir()
-    {
+    protected String getOutputDir() {
         return "sink/";
     }
 
@@ -1146,7 +1187,7 @@ public abstract class AbstractSinkTest
      * @param writer The writer for the sink.
      * @return A new sink.
      */
-    protected abstract Sink createSink( Writer writer );
+    protected abstract Sink createSink(Writer writer);
 
     /**
      * Returns a title block generated by this sink.
@@ -1154,7 +1195,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a title block on the current sink.
      * @see #testTitle()
      */
-    protected abstract String getTitleBlock( String title );
+    protected abstract String getTitleBlock(String title);
 
     /**
      * Returns an author block generated by this sink.
@@ -1162,7 +1203,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking an author block on the current sink.
      * @see #testAuthor()
      */
-    protected abstract String getAuthorBlock( String author );
+    protected abstract String getAuthorBlock(String author);
 
     /**
      * Returns a date block generated by this sink.
@@ -1170,7 +1211,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a date block on the current sink.
      * @see #testDate()
      */
-    protected abstract String getDateBlock( String date );
+    protected abstract String getDateBlock(String date);
 
     /**
      * Returns a head block generated by this sink.
@@ -1213,7 +1254,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a SectionTitle block on the current sink.
      * @see #testSectionTitle()
      */
-    protected abstract String getSectionTitleBlock( String title );
+    protected abstract String getSectionTitleBlock(String title);
 
     /**
      * Returns a Section1 block generated by this sink.
@@ -1221,7 +1262,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Section1 block on the current sink.
      * @see #testSection1()
      */
-    protected abstract String getSection1Block( String title );
+    protected abstract String getSection1Block(String title);
 
     /**
      * Returns a Section2 block generated by this sink.
@@ -1229,7 +1270,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Section2 block on the current sink.
      * @see #testSection2()
      */
-    protected abstract String getSection2Block( String title );
+    protected abstract String getSection2Block(String title);
 
     /**
      * Returns a Section3 block generated by this sink.
@@ -1237,7 +1278,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Section3 block on the current sink.
      * @see #testSection3()
      */
-    protected abstract String getSection3Block( String title );
+    protected abstract String getSection3Block(String title);
 
     /**
      * Returns a Section4 block generated by this sink.
@@ -1245,7 +1286,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Section4 block on the current sink.
      * @see #testSection4()
      */
-    protected abstract String getSection4Block( String title );
+    protected abstract String getSection4Block(String title);
 
     /**
      * Returns a Section5 block generated by this sink.
@@ -1253,7 +1294,15 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Section5 block on the current sink.
      * @see #testSection5()
      */
-    protected abstract String getSection5Block( String title );
+    protected abstract String getSection5Block(String title);
+
+    /**
+     * Returns a Section6 block generated by this sink.
+     * @param title The title to use.
+     * @return The result of invoking a Section6 block on the current sink.
+     * @see #testSection6()
+     */
+    protected abstract String getSection6Block(String title);
 
     /**
      * Returns a header block generated by this sink.
@@ -1282,7 +1331,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a list block on the current sink.
      * @see #testList()
      */
-    protected abstract String getListBlock( String item );
+    protected abstract String getListBlock(String item);
 
     /**
      * Returns a NumberedList block generated by this sink.
@@ -1290,7 +1339,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a NumberedList block on the current sink.
      * @see #testNumberedList()
      */
-    protected abstract String getNumberedListBlock( String item );
+    protected abstract String getNumberedListBlock(String item);
 
     /**
      * Returns a DefinitionList block generated by this sink.
@@ -1299,8 +1348,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a DefinitionList block on the current sink.
      * @see #testDefinitionList()
      */
-    protected abstract String getDefinitionListBlock( String definum,
-        String definition );
+    protected abstract String getDefinitionListBlock(String definum, String definition);
 
     /**
      * Returns a Figure block generated by this sink.
@@ -1309,16 +1357,24 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Figure block on the current sink.
      * @see #testFigure()
      */
-    protected abstract String getFigureBlock( String source, String caption );
+    protected abstract String getFigureBlock(String source, String caption);
 
     /**
      * Returns a Table block generated by this sink.
-     * @param cell A tabel cell to use.
+     * @param cell A table cell to use.
      * @param caption The caption to use (may be null).
      * @return The result of invoking a Table block on the current sink.
      * @see #testTable()
      */
-    protected abstract String getTableBlock( String cell, String caption );
+    protected abstract String getTableBlock(String cell, String caption);
+
+    /**
+     * Returns a Table with header block on the current sink.
+     * @param rowPrefixes the text prefix used in the individual rows.
+     * @return the result of invoking a Table with header block on the current sink.
+     * @see #testTableWithHeader()
+     */
+    protected abstract String getTableWithHeaderBlock(String... rowPrefixes);
 
     /**
      * Returns a Paragraph block generated by this sink.
@@ -1326,7 +1382,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Paragraph block on the current sink.
      * @see #testParagraph()
      */
-    protected abstract String getParagraphBlock( String text );
+    protected abstract String getParagraphBlock(String text);
 
     /**
      * Returns a Data block generated by this sink.
@@ -1335,7 +1391,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Data block on the current sink.
      * @see #testData()
      */
-    protected abstract String getDataBlock( String value, String text );
+    protected abstract String getDataBlock(String value, String text);
 
     /**
      * Returns a Time block generated by this sink.
@@ -1344,7 +1400,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Time block on the current sink.
      * @see #testTime()
      */
-    protected abstract String getTimeBlock( String datetime, String text );
+    protected abstract String getTimeBlock(String datetime, String text);
 
     /**
      * Returns an Address block generated by this sink.
@@ -1352,7 +1408,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking an Address block on the current sink.
      * @see #testAddress()
      */
-    protected abstract String getAddressBlock( String text );
+    protected abstract String getAddressBlock(String text);
 
     /**
      * Returns a Blockquote block generated by this sink.
@@ -1360,7 +1416,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Blockquote block on the current sink.
      * @see #testBlockquote()
      */
-    protected abstract String getBlockquoteBlock( String text );
+    protected abstract String getBlockquoteBlock(String text);
 
     /**
      * Returns a Division block generated by this sink.
@@ -1368,15 +1424,15 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Division block on the current sink.
      * @see #testDivider()
      */
-    protected abstract String getDivisionBlock( String text );
+    protected abstract String getDivisionBlock(String text);
 
     /**
      * Returns a Verbatim block generated by this sink.
      * @param text The text to use.
      * @return The result of invoking a Verbatim block on the current sink.
-     * @see #testVerbatim()
+     * @see #testVerbatimSource()
      */
-    protected abstract String getVerbatimBlock( String text );
+    protected abstract String getVerbatimSourceBlock(String text);
 
     /**
      * Returns a HorizontalRule block generated by this sink.
@@ -1398,7 +1454,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Anchor block on the current sink.
      * @see #testAnchor()
      */
-    protected abstract String getAnchorBlock( String anchor );
+    protected abstract String getAnchorBlock(String anchor);
 
     /**
      * Returns a Link block generated by this sink.
@@ -1407,7 +1463,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Link block on the current sink.
      * @see #testLink()
      */
-    protected abstract String getLinkBlock( String link, String text );
+    protected abstract String getLinkBlock(String link, String text);
 
     /**
      * Returns an Inline block generated by this sink.
@@ -1415,7 +1471,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Inline block on the current sink.
      * @see #testInline()
      */
-    protected abstract String getInlineBlock( String text );
+    protected abstract String getInlineBlock(String text);
 
     /**
      * Returns an Inline italic block generated by this sink.
@@ -1423,7 +1479,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Inline italic block on the current sink.
      * @see #testInlineItalic()
      */
-    protected abstract String getInlineItalicBlock( String text );
+    protected abstract String getInlineItalicBlock(String text);
 
     /**
      * Returns an Inline bold block generated by this sink.
@@ -1431,7 +1487,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Inline bold block on the current sink.
      * @see #testInlineBold()
      */
-    protected abstract String getInlineBoldBlock( String text );
+    protected abstract String getInlineBoldBlock(String text);
 
     /**
      * Returns an Inline code block generated by this sink.
@@ -1439,7 +1495,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Inline code block on the current sink.
      * @see #testInlineBold()
      */
-    protected abstract String getInlineCodeBlock( String text );
+    protected abstract String getInlineCodeBlock(String text);
 
     /**
      * Returns a LineBreak block generated by this sink.
@@ -1470,7 +1526,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a Text block on the current sink.
      * @see #testText()
      */
-    protected abstract String getTextBlock( String text );
+    protected abstract String getTextBlock(String text);
 
     /**
      * Returns a RawText block generated by this sink.
@@ -1478,7 +1534,7 @@ public abstract class AbstractSinkTest
      * @return The result of invoking a RawText block on the current sink.
      * @see #testRawText()
      */
-    protected abstract String getRawTextBlock( String text );
+    protected abstract String getRawTextBlock(String text);
 
     /**
      * Returns a comment block generated by this sink.
@@ -1487,51 +1543,45 @@ public abstract class AbstractSinkTest
      * @see #testComment()
      * @since 1.1.1
      */
-    protected abstract String getCommentBlock( String text );
+    protected abstract String getCommentBlock(String text);
 
-    protected final void verifyValignSup( String text )
-    {
-        sink.text( "ValignSup", new SinkEventAttributeSet( SinkEventAttributes.VALIGN, "sup"  ) );
+    protected final void verifyValignSup(String text) {
+        sink.text("ValignSup", new SinkEventAttributeSet(SinkEventAttributes.VALIGN, "sup"));
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
 
-        assertEquals( "Wrong valign sup!", text, actual );
+        assertEquals("Wrong valign sup!", text, actual);
     }
 
-    protected final void verifyValignSub( String text )
-    {
-        sink.text( "ValignSub", new SinkEventAttributeSet( SinkEventAttributes.VALIGN, "sub"  ) );
+    protected final void verifyValignSub(String text) {
+        sink.text("ValignSub", new SinkEventAttributeSet(SinkEventAttributes.VALIGN, "sub"));
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
 
-        assertEquals( "Wrong valign sub!", text, actual );
+        assertEquals("Wrong valign sub!", text, actual);
     }
 
-    protected final void verifyDecorationUnderline( String text )
-    {
-        sink.text( "DecorationUnderline", new SinkEventAttributeSet( SinkEventAttributes.DECORATION, "underline"  ) );
+    protected final void verifyDecorationUnderline(String text) {
+        sink.text("DecorationUnderline", new SinkEventAttributeSet(SinkEventAttributes.DECORATION, "underline"));
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
 
-        assertEquals( "Wrong decoration underline!", text, actual );
+        assertEquals("Wrong decoration underline!", text, actual);
     }
 
-    protected final void verifyDecorationLineThrough( String text )
-    {
-        sink.text( "DecorationLineThrough", new SinkEventAttributeSet( SinkEventAttributes.DECORATION, "line-through"  ) );
+    protected final void verifyDecorationLineThrough(String text) {
+        sink.text("DecorationLineThrough", new SinkEventAttributeSet(SinkEventAttributes.DECORATION, "line-through"));
         sink.flush();
         sink.close();
 
         String actual = testWriter.toString();
 
-        assertEquals( "Wrong decoration line-through!", text, actual );
+        assertEquals("Wrong decoration line-through!", text, actual);
     }
-
-
 }

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,13 +16,13 @@ package org.apache.maven.doxia.macro;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro;
 
+import java.io.File;
 import java.util.Map;
 
 import org.apache.maven.doxia.parser.AbstractParser;
 import org.apache.maven.doxia.parser.Parser;
-
-import java.io.File;
 
 /**
  * <p>MacroRequest class.</p>
@@ -32,8 +30,7 @@ import java.io.File;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-public class MacroRequest
-{
+public class MacroRequest {
     private static final String PARAM_SOURCE_CONTENT = "sourceContent";
     private static final String PARAM_PARSER = "parser";
 
@@ -44,33 +41,19 @@ public class MacroRequest
     private Map<String, Object> parameters;
 
     /**
-     * Constructor.
-     *
-     * @param param A map of parameters.
-     * @param base The current base directory.
-     * @deprecated prefer other constructor
-     */
-    public MacroRequest( Map<String, Object> param, File base )
-    {
-        this.parameters = param;
-        this.basedir = base;
-    }
-
-    /**
      * <p>Constructor for MacroRequest.</p>
      *
      * @param sourceContent a {@link java.lang.String} object.
-     * @param parser a {@link org.apache.maven.doxia.parser.AbstractParser} object.
+     * @param parser a new {@link org.apache.maven.doxia.parser.AbstractParser} object acting as secondary parser.
      * @param param a {@link java.util.Map} object.
-     * @param base a {@link java.io.File} object.
+     * @param basedir a {@link java.io.File} object.
      */
-    public MacroRequest( String sourceContent, AbstractParser parser, Map<String, Object> param, File base )
-    {
+    public MacroRequest(String sourceContent, AbstractParser parser, Map<String, Object> param, File basedir) {
         this.parameters = param;
-        this.basedir = base;
-        param.put( PARAM_SOURCE_CONTENT, sourceContent );
-        parser.setSecondParsing( true );
-        param.put( PARAM_PARSER, parser );
+        this.basedir = basedir;
+        param.put(PARAM_SOURCE_CONTENT, sourceContent);
+        parser.setSecondParsing(true);
+        param.put(PARAM_PARSER, parser);
     }
 
     /**
@@ -78,8 +61,7 @@ public class MacroRequest
      *
      * @return The base dir.
      */
-    public File getBasedir()
-    {
+    public File getBasedir() {
         return basedir;
     }
 
@@ -88,8 +70,7 @@ public class MacroRequest
      *
      * @param base The current base directory.
      */
-    public void setBasedir( File base )
-    {
+    public void setBasedir(File base) {
         this.basedir = base;
     }
 
@@ -98,8 +79,7 @@ public class MacroRequest
      *
      * @return The map of parameters.
      */
-    public Map<String, Object> getParameters()
-    {
+    public Map<String, Object> getParameters() {
         return parameters;
     }
 
@@ -110,9 +90,8 @@ public class MacroRequest
      * @param key The key to lookup the object.
      * @return The value object.
      */
-    public Object getParameter( String key )
-    {
-        return parameters.get( key );
+    public Object getParameter(String key) {
+        return parameters.get(key);
     }
 
     /**
@@ -120,19 +99,17 @@ public class MacroRequest
      *
      * @return a {@link java.lang.String} object.
      */
-    public String getSourceContent()
-    {
-        return (String) getParameter( PARAM_SOURCE_CONTENT );
+    public String getSourceContent() {
+        return (String) getParameter(PARAM_SOURCE_CONTENT);
     }
 
     /**
      * <p>getParser.</p>
      *
-     * @return a {@link org.apache.maven.doxia.parser.Parser} object.
+     * @return a {@link org.apache.maven.doxia.parser.Parser} object. This is a new secondary parser.
      */
-    public Parser getParser()
-    {
-        return (Parser) getParameter( PARAM_PARSER );
+    public Parser getParser() {
+        return (Parser) getParameter(PARAM_PARSER);
     }
 
     /**
@@ -141,8 +118,7 @@ public class MacroRequest
      * @param name a {@link java.lang.String} object.
      * @return a boolean.
      */
-    public static boolean isInternalParameter( String name )
-    {
-        return PARAM_PARSER.equals( name ) || PARAM_SOURCE_CONTENT.equals( name );
+    public static boolean isInternalParameter(String name) {
+        return PARAM_PARSER.equals(name) || PARAM_SOURCE_CONTENT.equals(name);
     }
 }

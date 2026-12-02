@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro.manager;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,12 +16,15 @@ package org.apache.maven.doxia.macro.manager;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro.manager;
 
-import org.apache.maven.doxia.macro.Macro;
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.component.annotations.Requirement;
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
 
 import java.util.Map;
+
+import org.apache.maven.doxia.macro.Macro;
 
 /**
  * Default implementation of <code>MacroManager</code>
@@ -31,23 +32,19 @@ import java.util.Map;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-@Component( role = MacroManager.class )
-public class DefaultMacroManager
-    implements MacroManager
-{
-    @SuppressWarnings( "MismatchedQueryAndUpdateOfCollection" )
-    @Requirement( role = Macro.class )
+@Singleton
+@Named
+public class DefaultMacroManager implements MacroManager {
+    @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
+    @Inject
     private Map<String, Macro> macros;
 
     /** {@inheritDoc} */
-    public Macro getMacro( String id )
-        throws MacroNotFoundException
-    {
-        Macro macro = macros.get( id );
+    public Macro getMacro(String id) throws MacroNotFoundException {
+        Macro macro = macros.get(id);
 
-        if ( macro == null )
-        {
-            throw new MacroNotFoundException( "Cannot find macro with id = " + id );
+        if (macro == null) {
+            throw new MacroNotFoundException("Cannot find macro with id '" + id + "'");
         }
 
         return macro;

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.util;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.util;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.util;
 
 /*
  * Originally from org.apache.doxia.module.apt.AptReaderSource. It was modified
@@ -27,15 +26,14 @@ package org.apache.maven.doxia.util;
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.io.Reader;
+import java.util.Objects;
 
 import org.apache.maven.doxia.parser.ParseException;
-import org.codehaus.plexus.util.IOUtil;
 
 /**
  * {@link ByLineSource} default implementation
  */
-public class ByLineReaderSource implements ByLineSource
-{
+public class ByLineReaderSource implements ByLineSource {
     /**
      * reader
      */
@@ -56,7 +54,7 @@ public class ByLineReaderSource implements ByLineSource
      * called
      */
     private boolean ungetted = false;
-    
+
     private String name;
 
     /**
@@ -64,21 +62,19 @@ public class ByLineReaderSource implements ByLineSource
      *
      * @param in real source :)
      */
-    public ByLineReaderSource( final Reader in )
-    {
-        this( in, "" );
+    public ByLineReaderSource(final Reader in) {
+        this(in, "");
     }
-    
+
     /**
      * <p>Constructor for ByLineReaderSource.</p>
      *
      * @param in a {@link java.io.Reader} object.
      * @param name a {@link java.lang.String} object.
      */
-    public ByLineReaderSource( final Reader in, final String name )
-    {
-        this.reader = new LineNumberReader( in );
-        
+    public ByLineReaderSource(final Reader in, final String name) {
+        this.reader = new LineNumberReader(in);
+
         this.name = name;
 
         this.lineNumber = -1;
@@ -90,37 +86,28 @@ public class ByLineReaderSource implements ByLineSource
      * @return a {@link java.lang.String} object.
      * @throws org.apache.maven.doxia.parser.ParseException if any.
      */
-    public final String getNextLine() throws ParseException
-    {
-        if ( reader == null )
-        {
+    public final String getNextLine() throws ParseException {
+        if (reader == null) {
             return null;
         }
 
-        if ( ungetted )
-        {
+        if (ungetted) {
             ungetted = false;
             return lastLine;
         }
 
         String line;
 
-        try
-        {
+        try {
             line = reader.readLine();
-            if ( line == null )
-            {
+            if (line == null) {
                 reader.close();
                 reader = null;
-            }
-            else
-            {
+            } else {
                 lineNumber = reader.getLineNumber();
             }
-        }
-        catch ( IOException e )
-        {
-            throw new ParseException( e, lineNumber, 0 );
+        } catch (IOException e) {
+            throw new ParseException(e, lineNumber, 0);
         }
 
         lastLine = line;
@@ -133,8 +120,7 @@ public class ByLineReaderSource implements ByLineSource
      *
      * @return a {@link java.lang.String} object.
      */
-    public final String getName()
-    {
+    public final String getName() {
         return name;
     }
 
@@ -143,41 +129,41 @@ public class ByLineReaderSource implements ByLineSource
      *
      * @return a int.
      */
-    public final int getLineNumber()
-    {
+    public final int getLineNumber() {
         return lineNumber;
     }
 
     /**
      * {@inheritDoc}
      */
-    public final void close()
-    {
-        IOUtil.close( reader );
+    public final void close() {
+        if (reader == null) {
+            return;
+        }
+
+        try {
+            reader.close();
+        } catch (IOException ex) {
+            // ignore
+        }
         reader = null;
     }
 
     /**
      * {@inheritDoc}
      */
-    public final void ungetLine()
-    {
-        if ( ungetted )
-        {
-            throw new IllegalStateException( "we support only one level of ungetLine()" );
+    public final void ungetLine() {
+        if (ungetted) {
+            throw new IllegalStateException("we support only one level of ungetLine()");
         }
         ungetted = true;
     }
 
     /** {@inheritDoc} */
-    public final void unget( final String s )
-    {
-        if ( s == null )
-        {
-            throw new IllegalArgumentException( "argument can't be null" );
-        }
-        if ( s.length() != 0 )
-        {
+    public final void unget(final String s) {
+        Objects.requireNonNull(s, "s cannot be null");
+
+        if (s.length() != 0) {
             ungetLine();
             lastLine = s;
         }

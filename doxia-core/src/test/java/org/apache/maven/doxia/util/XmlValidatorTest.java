@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.util;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,29 +16,29 @@ package org.apache.maven.doxia.util;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.util;
 
-import org.apache.maven.doxia.logging.Log;
-import org.apache.maven.doxia.logging.SystemStreamLog;
-import org.codehaus.plexus.PlexusTestCase;
-import org.codehaus.plexus.util.IOUtil;
+import org.apache.commons.io.IOUtils;
+import org.apache.maven.doxia.parser.AbstractXmlParser.CachedFileEntityResolver;
+import org.codehaus.plexus.testing.PlexusTest;
 import org.codehaus.plexus.util.xml.XmlStreamReader;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test case for <code>XmlValidator</code>.
  *
  * @author Hervé Boutemy
  */
-public class XmlValidatorTest
-extends PlexusTestCase
-{
-    public void testValidate()
-    throws Exception
-    {
-        String xml = IOUtil.toString( new XmlStreamReader( this.getClass().getResourceAsStream( "/test.xhtml" ) ) );
+@PlexusTest
+public class XmlValidatorTest {
+    @Test
+    public void testValidate() throws Exception {
+        String xml = IOUtils.toString(new XmlStreamReader(this.getClass().getResourceAsStream("/test.xml")));
 
-        Log log = new SystemStreamLog();
-        XmlValidator validator = new XmlValidator( log );
+        XmlValidator validator = new XmlValidator();
+        validator.setDefaultHandler(new XmlValidator.MessagesErrorHandler());
+        validator.setEntityResolver(new CachedFileEntityResolver());
 
-        validator.validate( xml );
+        validator.validate(xml);
     }
 }

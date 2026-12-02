@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.apt;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.module.apt;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.apt;
 
 import org.apache.maven.doxia.util.DoxiaUtils;
 
@@ -27,33 +26,7 @@ import org.apache.maven.doxia.util.DoxiaUtils;
  * @author ltheussl
  * @since 1.1
  */
-public class AptUtils
-{
-
-    /**
-     * Replace all characters in a text.
-     *
-     * <pre>
-     * AptTools.encodeFragment( null ) = null
-     * AptTools.encodeFragment( "" ) = ""
-     * AptTools.encodeFragment( "http://www.google.com" ) = "httpwwwgooglecom"
-     * </pre>
-     *
-     * @param text the String to check, may be null.
-     * @return the text with only letter and digit, null if null String input.
-     * @deprecated This method was used for the original apt format, which
-     * removed all non alphanumeric characters from anchors.
-     * Use {@link #encodeAnchor(String)} instead.
-     */
-    public static String encodeFragment( String text )
-    {
-        if ( text == null )
-        {
-            return null;
-        }
-
-        return linkToKey( text );
-    }
+public class AptUtils {
 
     /**
      * Checks if the given string corresponds to an external URI,
@@ -67,9 +40,8 @@ public class AptUtils
      * @see #isInternalLink(String)
      * @see #isLocalLink(String)
      */
-    public static boolean isExternalLink( String link )
-    {
-        return DoxiaUtils.isExternalLink( link );
+    public static boolean isExternalLink(String link) {
+        return DoxiaUtils.isExternalLink(link);
     }
 
     /**
@@ -83,9 +55,8 @@ public class AptUtils
      * @see #isExternalLink(String)
      * @see #isLocalLink(String)
      */
-    public static boolean isInternalLink( String link )
-    {
-        return ( !isExternalLink( link ) && !isLocalLink( link ) );
+    public static boolean isInternalLink(String link) {
+        return (!isExternalLink(link) && !isLocalLink(link));
     }
 
     /**
@@ -98,93 +69,11 @@ public class AptUtils
      * @see #isExternalLink(String)
      * @see #isInternalLink(String)
      */
-    public static boolean isLocalLink( String link )
-    {
-        return ( link.startsWith( "/" ) || link.startsWith( "./" ) || link.startsWith( "../" ) );
+    public static boolean isLocalLink(String link) {
+        return (link.startsWith("/") || link.startsWith("./") || link.startsWith("../"));
     }
 
-    /**
-     * Transforms the given text such that it can be used as a link.
-     * All non-LetterOrDigit characters are removed and the remaining
-     * characters are transformed to lower-case.
-     *
-     * @param text The text to transform.
-     * @return The text with all non-LetterOrDigit characters removed.
-     * @deprecated This method was used for the original apt format, which
-     * removed all non alphanumeric characters from anchors.
-     * Use {@link #encodeAnchor(String)} instead.
-     */
-    public static String linkToKey( String text )
-    {
-        int length = text.length();
-        StringBuilder buffer = new StringBuilder( length );
-
-        for ( int i = 0; i < length; ++i )
-        {
-            char c = text.charAt( i );
-            if ( Character.isLetterOrDigit( c ) )
-            {
-                buffer.append( Character.toLowerCase( c ) );
-            }
-        }
-
-        return buffer.toString();
-    }
-
-    /**
-     * Construct a valid anchor. This is a simplified version of
-     * {@link org.apache.maven.doxia.util.DoxiaUtils#encodeId(String)}
-     * to ensure the anchor is a valid Doxia id.
-     * The procedure is identical to the one in
-     * {@link org.apache.maven.doxia.util.HtmlTools#encodeId(String)}:
-     *
-     * <ol>
-     *   <li> Trim the id</li>
-     *   <li> If the first character is not a letter, prepend the letter 'a'</li>
-     *   <li> Any space is replaced with an underscore '_'</li>
-     *   <li> Remove any non alphanumeric characters  except ':', '_', '.', '-'.</li>
-     * </ol>
-     *
-     * @param id The id to be encoded.
-     * @return The trimmed and encoded id, or null if id is null.
-     */
-    public static String encodeAnchor( String id )
-    {
-        if ( id == null )
-        {
-            return null;
-        }
-
-        id = id.trim();
-
-        int length = id.length();
-        StringBuilder buffer = new StringBuilder( length );
-
-        for ( int i = 0; i < length; ++i )
-        {
-            char c = id.charAt( i );
-
-            if ( ( i == 0 ) && ( !Character.isLetter( c ) ) )
-            {
-                buffer.append( 'a' );
-            }
-
-            if ( c == ' ' )
-            {
-                buffer.append( '_' );
-            }
-            else if ( ( Character.isLetterOrDigit( c ) ) || ( c == '-' ) || ( c == '_' ) || ( c == ':' )
-                            || ( c == '.' ) )
-            {
-                buffer.append( c );
-            }
-        }
-
-        return buffer.toString();
-    }
-
-    private AptUtils()
-    {
+    private AptUtils() {
         // utility class
     }
 }

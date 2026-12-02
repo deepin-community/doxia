@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.markdown;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,97 +16,214 @@ package org.apache.maven.doxia.module.markdown;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.markdown;
 
 import java.io.PrintWriter;
 import java.io.Writer;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
-import java.util.Stack;
+import java.util.Queue;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
+import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.apache.maven.doxia.sink.impl.AbstractTextSink;
 import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
-import org.codehaus.plexus.util.StringUtils;
+import org.apache.maven.doxia.util.HtmlTools;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Markdown generator implementation.
  * <br>
  * <b>Note</b>: The encoding used is UTF-8.
  */
-public class MarkdownSink
-    extends AbstractTextSink
-    implements MarkdownMarkup
-{
+public class MarkdownSink extends AbstractTextSink implements MarkdownMarkup {
+    private static final Logger LOGGER = LoggerFactory.getLogger(MarkdownSink.class);
+
     // ----------------------------------------------------------------------
     // Instance fields
     // ----------------------------------------------------------------------
 
-    /**  A buffer that holds the current text when headerFlag or bufferFlag set to <code>true</code>. */
-    private StringBuffer buffer;
+    /**  A buffer that holds the current text when headerFlag or bufferFlag set to <code>true</code>.
+     * The content of this buffer is already escaped. */
+    private StringBuilder buffer;
 
-    /**  A buffer that holds the table caption. */
-    private StringBuilder tableCaptionBuffer;
+    /** author. */
+    private Collection<String> authors;
 
-    /**  author. */
-    private String author;
-
-    /**  title. */
+    /** title. */
     private String title;
 
-    /**  date. */
+    /** date. */
     private String date;
 
-    /**  linkName. */
+    /** linkName. */
     private String linkName;
 
-    /** startFlag. */
-    private boolean startFlag;
+    /** tableHeaderCellFlag, set to {@code true} for table rows containing at least one table header cell */
+    private boolean tableHeaderCellFlag;
 
-    /**  tableCaptionFlag. */
-    private boolean tableCaptionFlag;
-
-    /**  tableCellFlag. */
-    private boolean tableCellFlag;
-
-    /**  headerFlag. */
-    private boolean headerFlag;
-
-    /**  bufferFlag. */
-    private boolean bufferFlag;
-
-    /**  itemFlag. */
-    private boolean itemFlag;
-
-    /**  verbatimFlag. */
-    private boolean verbatimFlag;
-
-    /**  gridFlag for tables. */
-    private boolean gridFlag;
-
-    /**  number of cells in a table. */
+    /** number of cells in a table. */
     private int cellCount;
 
-    /**  The writer to use. */
+    /** justification of table cells per column. */
+    private List<Integer> cellJustif;
+
+    /** is header row */
+    private boolean isFirstTableRow;
+
+    /** The writer to use. */
     private final PrintWriter writer;
 
-    /**  justification of table cells. */
-    private int[] cellJustif;
+    /** A temporary writer used to buffer the last two lines */
+    private final LastTwoLinesBufferingWriter bufferingWriter;
 
-    /**  a line of a row in a table. */
-    private String rowLine;
+    /** Keep track of end markup for inline events. */
+    protected Queue<Queue<String>> inlineStack = Collections.asLifoQueue(new LinkedList<>());
 
-    /**  is header row */
-    private boolean headerRow;
+    /** The context of the surrounding elements as stack (LIFO) */
+    protected Queue<ElementContext> elementContextStack = Collections.asLifoQueue(new LinkedList<>());
 
-    /**  listNestingIndent. */
-    private String listNestingIndent;
+    private String figureSrc;
 
-    /**  listStyles. */
-    private final Stack<String> listStyles;
+    /** Most important contextual metadata (of the surrounding element) */
+    enum ElementContext {
+        HEAD("head", Type.GENERIC_CONTAINER, null, true),
+        BODY("body", Type.GENERIC_CONTAINER, MarkdownSink::escapeMarkdown),
+        // only the elements, which affect rendering of children and are different from BODY or HEAD are listed here
+        FIGURE("", Type.INLINE, MarkdownSink::escapeMarkdown, true),
+        CODE_BLOCK("code block", Type.LEAF_BLOCK, null, false),
+        CODE_SPAN("code span", Type.INLINE, null),
+        TABLE_CAPTION("table caption", Type.INLINE, MarkdownSink::escapeMarkdown),
+        TABLE_CELL(
+                "table cell",
+                Type.LEAF_BLOCK,
+                MarkdownSink::escapeForTableCell,
+                true), // special type, as allows containing inlines, but not starting on a separate line
+        // same parameters as BODY but paragraphs inside list items are handled differently
+        LIST_ITEM("list item", Type.CONTAINER_BLOCK, MarkdownSink::escapeMarkdown, false, INDENT),
+        BLOCKQUOTE("blockquote", Type.CONTAINER_BLOCK, MarkdownSink::escapeMarkdown, false, BLOCKQUOTE_START_MARKUP);
 
-    /** Keep track of the closing tags for inline events. */
-    protected Stack<List<String>> inlineStack = new Stack<>();
+        final String name;
 
+        /**
+         * @see <a href="https://spec.commonmark.org/0.30/#blocks-and-inlines">CommonMark, 3 Blocks and inlines</a>
+         */
+        enum Type {
+            /**
+             * Container with no special meaning for (nested) child element contexts
+             */
+            GENERIC_CONTAINER,
+            /**
+             * Is supposed to start on a new line, and must have a prefix (for nested blocks)
+             */
+            CONTAINER_BLOCK,
+            /**
+             * Is supposed to start on a new line, must not contain any other block element context (neither leaf nor container)
+             */
+            LEAF_BLOCK,
+            /**
+             * Are not allowed to contain any other element context (i.e. leaf contexts), except for some other inlines (depends on the actual type)
+             */
+            INLINE
+        }
+        /**
+         * {@code true} if block element, otherwise {@code false} for inline elements
+         */
+        final Type type;
+
+        /**
+         * The function to call to escape the given text. The function is supposed to return the escaped text or return just the given text if no escaping is necessary in this context
+         */
+        final UnaryOperator<String> escapeFunction;
+
+        /**
+         * if {@code true} requires buffering any text appearing inside this context
+         */
+        final boolean requiresBuffering;
+
+        /**
+         * prefix to be used for a (nested) block elements inside the current container context (only not empty for {@link #type} being {@link Type#CONTAINER_BLOCK})
+         */
+        final String prefix;
+
+        /**
+         * Only relevant for block element, if set to {@code true} the element requires to be surrounded by blank lines.
+         */
+        final boolean requiresSurroundingByBlankLines;
+
+        ElementContext(String name, Type type, UnaryOperator<String> escapeFunction) {
+            this(name, type, escapeFunction, false);
+        }
+
+        ElementContext(String name, Type type, UnaryOperator<String> escapeFunction, boolean requiresBuffering) {
+            this(name, type, escapeFunction, requiresBuffering, "");
+        }
+
+        ElementContext(
+                String name,
+                Type type,
+                UnaryOperator<String> escapeFunction,
+                boolean requiresBuffering,
+                String prefix) {
+            this(name, type, escapeFunction, requiresBuffering, prefix, false);
+        }
+
+        ElementContext(
+                String name,
+                Type type,
+                UnaryOperator<String> escapeFunction,
+                boolean requiresBuffering,
+                String prefix,
+                boolean requiresSurroundingByBlankLines) {
+            this.name = name;
+            this.type = type;
+            this.escapeFunction = escapeFunction;
+            this.requiresBuffering = requiresBuffering;
+            if (type != Type.CONTAINER_BLOCK && prefix.length() != 0) {
+                throw new IllegalArgumentException("Only container blocks may define a prefix (for nesting)");
+            }
+            this.prefix = prefix;
+            this.requiresSurroundingByBlankLines = requiresSurroundingByBlankLines;
+        }
+
+        /**
+         * Must be called for each inline text to be emitted directly within this context (not relevant for nested context)
+         * @param text
+         * @return the escaped text (may be same as {@code text} when no escaping is necessary)
+         */
+        String escape(String text) {
+            // is escaping necessary at all?
+            if (escapeFunction == null) {
+                return text;
+            } else {
+                return escapeFunction.apply(text);
+            }
+        }
+
+        /**
+         *
+         * @return {@code true} for all block types, {@code false} otherwise
+         */
+        boolean isBlock() {
+            return type == Type.CONTAINER_BLOCK || type == Type.LEAF_BLOCK;
+        }
+
+        /**
+         *
+         * @return {@code true} for all containers (allowing block elements as children), {@code false} otherwise
+         */
+        boolean isContainer() {
+            return type == Type.CONTAINER_BLOCK || type == Type.GENERIC_CONTAINER;
+        }
+    }
     // ----------------------------------------------------------------------
     // Public protected methods
     // ----------------------------------------------------------------------
@@ -118,12 +233,77 @@ public class MarkdownSink
      *
      * @param writer not null writer to write the result. <b>Should</b> be an UTF-8 Writer.
      */
-    protected MarkdownSink( Writer writer )
-    {
-        this.writer = new PrintWriter( writer );
-        this.listStyles = new Stack<>();
+    protected MarkdownSink(Writer writer) {
+        this.bufferingWriter = new LastTwoLinesBufferingWriter(writer);
+        this.writer = new PrintWriter(bufferingWriter);
 
         init();
+    }
+
+    private void endContext(ElementContext expectedContext) {
+        ElementContext removedContext = elementContextStack.remove();
+        if (removedContext != expectedContext) {
+            throw new IllegalStateException("Unexpected context " + removedContext + ", expected " + expectedContext);
+        }
+        if (removedContext.isBlock()) {
+            endBlock(removedContext.requiresSurroundingByBlankLines);
+        }
+    }
+
+    private void startContext(ElementContext newContext) {
+        if (newContext.isBlock()) {
+            startBlock(newContext.requiresSurroundingByBlankLines);
+        }
+        elementContextStack.add(newContext);
+    }
+
+    /**
+     * Ensures that the {@link #writer} is currently at the beginning of a new line.
+     * Optionally writes a line separator to ensure that.
+     */
+    private void ensureBeginningOfLine() {
+        // make sure that we are at the start of a line without adding unnecessary blank lines
+        if (!bufferingWriter.isWriterAtStartOfNewLine()) {
+            writeUnescaped(EOL);
+        }
+    }
+
+    /**
+     * Ensures that the {@link #writer} is either at the beginning or preceded by a blank line.
+     * Optionally writes a blank line to ensure that.
+     */
+    private void ensureBlankLine() {
+        // prevent duplicate blank lines
+        if (!bufferingWriter.isWriterAfterBlankLine()) {
+            if (bufferingWriter.isWriterAtStartOfNewLine()) {
+                writeUnescaped(EOL);
+            } else {
+                writeUnescaped(BLANK_LINE);
+            }
+        }
+    }
+
+    private void startBlock(boolean requireBlankLine) {
+        if (requireBlankLine) {
+            ensureBlankLine();
+        } else {
+            ensureBeginningOfLine();
+        }
+        writeUnescaped(getContainerLinePrefixes());
+    }
+
+    private void endBlock(boolean requireBlankLine) {
+        if (requireBlankLine) {
+            ensureBlankLine();
+        } else {
+            ensureBeginningOfLine();
+        }
+    }
+
+    private String getContainerLinePrefixes() {
+        StringBuilder prefix = new StringBuilder();
+        elementContextStack.stream().filter(c -> c.prefix.length() > 0).forEachOrdered(c -> prefix.insert(0, c.prefix));
+        return prefix.toString();
     }
 
     /**
@@ -131,966 +311,613 @@ public class MarkdownSink
      *
      * @return A StringBuffer.
      */
-    protected StringBuffer getBuffer()
-    {
+    protected StringBuilder getBuffer() {
         return buffer;
     }
 
-    /**
-     * Used to determine whether we are in head mode.
-     *
-     * @param headFlag True for head mode.
-     */
-    protected void setHeadFlag( boolean headFlag )
-    {
-        this.headerFlag = headFlag;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    protected void init()
-    {
+    @Override
+    protected void init() {
         super.init();
 
         resetBuffer();
 
-        this.tableCaptionBuffer = new StringBuilder();
-        this.listNestingIndent = "";
-
-        this.author = null;
+        this.authors = new LinkedList<>();
         this.title = null;
         this.date = null;
         this.linkName = null;
-        this.startFlag = true;
-        this.tableCaptionFlag = false;
-        this.tableCellFlag = false;
-        this.headerFlag = false;
-        this.bufferFlag = false;
-        this.itemFlag = false;
-        this.verbatimFlag = false;
-        this.gridFlag = false;
+        this.tableHeaderCellFlag = false;
         this.cellCount = 0;
         this.cellJustif = null;
-        this.rowLine = null;
-        this.listStyles.clear();
+        this.elementContextStack.clear();
         this.inlineStack.clear();
+        // always set a default context (at least for tests not emitting a body)
+        elementContextStack.add(ElementContext.BODY);
     }
 
     /**
      * Reset the StringBuilder.
      */
-    protected void resetBuffer()
-    {
-        buffer = new StringBuffer();
+    protected void resetBuffer() {
+        buffer = new StringBuilder();
     }
 
-    /**
-     * Reset the TableCaptionBuffer.
-     */
-    protected void resetTableCaptionBuffer()
-    {
-        tableCaptionBuffer = new StringBuilder();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void head()
-    {
-        boolean startFlag = this.startFlag;
-
+    @Override
+    public void head(SinkEventAttributes attributes) {
         init();
-
-        headerFlag = true;
-        this.startFlag = startFlag;
+        // remove default body context here
+        endContext(ElementContext.BODY);
+        elementContextStack.add(ElementContext.HEAD);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void head_()
-    {
-        headerFlag = false;
-
-        if ( ! startFlag )
-        {
-            write( EOL );
+    @Override
+    public void head_() {
+        endContext(ElementContext.HEAD);
+        // only write head block if really necessary
+        if (title == null && authors.isEmpty() && date == null) {
+            return;
         }
-        // TODO add --- once DOXIA-617 implemented
-        // write( METADATA_MARKUP + EOL );
-        if ( title != null )
-        {
-            write( "title: " + title + EOL );
+        writeUnescaped(METADATA_MARKUP + EOL);
+        if (title != null) {
+            writeUnescaped("title: " + title + EOL);
         }
-        if ( author != null )
-        {
-            write( "author: " + author + EOL );
+        if (!authors.isEmpty()) {
+            writeUnescaped("author: " + EOL);
+            for (String author : authors) {
+                writeUnescaped("  - " + author + EOL);
+            }
         }
-        if ( date != null )
-        {
-            write( "date: " + date + EOL );
+        if (date != null) {
+            writeUnescaped("date: " + date + EOL);
         }
-        // write( METADATA_MARKUP + EOL );
+        writeUnescaped(METADATA_MARKUP + BLANK_LINE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void title_()
-    {
-        if ( buffer.length() > 0 )
-        {
+    @Override
+    public void body(SinkEventAttributes attributes) {
+        elementContextStack.add(ElementContext.BODY);
+    }
+
+    @Override
+    public void body_() {
+        endContext(ElementContext.BODY);
+    }
+
+    @Override
+    public void title_() {
+        if (buffer.length() > 0) {
             title = buffer.toString();
             resetBuffer();
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void author_()
-    {
-        if ( buffer.length() > 0 )
-        {
-            author = buffer.toString();
+    @Override
+    public void author_() {
+        if (buffer.length() > 0) {
+            authors.add(buffer.toString());
             resetBuffer();
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void date_()
-    {
-        if ( buffer.length() > 0 )
-        {
+    @Override
+    public void date_() {
+        if (buffer.length() > 0) {
             date = buffer.toString();
             resetBuffer();
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void section1_()
-    {
-        write( EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void section2_()
-    {
-        write( EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void section3_()
-    {
-        write( EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void section4_()
-    {
-        write( EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void section5_()
-    {
-        write( EOL );
-    }
-
-    private void sectionTitle( int level )
-    {
-        write( EOL + StringUtils.repeat( SECTION_TITLE_START_MARKUP, level + 1 ) + SPACE );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle1()
-    {
-        sectionTitle( 1 );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle1_()
-    {
-        write( EOL + EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle2()
-    {
-        sectionTitle( 2 );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle2_()
-    {
-        write( EOL + EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle3()
-    {
-        sectionTitle( 3 );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle3_()
-    {
-        write( EOL + EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle4()
-    {
-        sectionTitle( 4 );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle4_()
-    {
-        write( EOL + EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle5()
-    {
-        sectionTitle( 5 );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void sectionTitle5_()
-    {
-        write( EOL + EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void list()
-    {
-        listNestingIndent += " ";
-        listStyles.push( LIST_START_MARKUP );
-        write( EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void list_()
-    {
-        write( EOL );
-        listNestingIndent = StringUtils.chomp( listNestingIndent, " " );
-        listStyles.pop();
-        itemFlag = false;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void listItem()
-    {
-        //if ( !numberedList )
-        //write( EOL + listNestingIndent + "*" );
-        //else
-        numberedListItem();
-        itemFlag = true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void listItem_()
-    {
-        write( EOL );
-        itemFlag = false;
-    }
-
-    /** {@inheritDoc} */
-    public void numberedList( int numbering )
-    {
-        listNestingIndent += " ";
-        write( EOL );
-
-        String style;
-        switch ( numbering )
-        {
-            case NUMBERING_UPPER_ALPHA:
-                style = String.valueOf( NUMBERING_UPPER_ALPHA_CHAR );
-                break;
-            case NUMBERING_LOWER_ALPHA:
-                style = String.valueOf( NUMBERING_LOWER_ALPHA_CHAR );
-                break;
-            case NUMBERING_UPPER_ROMAN:
-                style = String.valueOf( NUMBERING_UPPER_ROMAN_CHAR );
-                break;
-            case NUMBERING_LOWER_ROMAN:
-                style = String.valueOf( NUMBERING_LOWER_ROMAN_CHAR );
-                break;
-            case NUMBERING_DECIMAL:
-            default:
-                style = String.valueOf( NUMBERING );
-        }
-
-        listStyles.push( style );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void numberedList_()
-    {
-        write( EOL );
-        listNestingIndent = StringUtils.chomp( listNestingIndent, " " );
-        listStyles.pop();
-        itemFlag = false;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void numberedListItem()
-    {
-        String style = listStyles.peek();
-        write( EOL + listNestingIndent + style + SPACE );
-        itemFlag = true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void numberedListItem_()
-    {
-        write( EOL );
-        itemFlag = false;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void definitionList()
-    {
-        listNestingIndent += " ";
-        listStyles.push( "" );
-        write( EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void definitionList_()
-    {
-        write( EOL );
-        listNestingIndent = StringUtils.chomp( listNestingIndent, " " );
-        listStyles.pop();
-        itemFlag = false;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void definedTerm()
-    {
-        write( EOL + " [" );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void definedTerm_()
-    {
-        write( "] " );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void definition()
-    {
-        itemFlag = true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void definition_()
-    {
-        write( EOL );
-        itemFlag = false;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void pageBreak()
-    {
-        write( EOL + PAGE_BREAK + EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void paragraph()
-    {
-        if ( tableCellFlag )
-        {
-            // ignore paragraphs in table cells
-        }
-        else if ( itemFlag )
-        {
-            write( EOL + EOL + "  " + listNestingIndent );
-        }
-        else
-        {
-            write( EOL + " " );
+    @Override
+    public void sectionTitle(int level, SinkEventAttributes attributes) {
+        if (level > 0) {
+            writeUnescaped(StringUtils.repeat(SECTION_TITLE_START_MARKUP, level) + SPACE);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void paragraph_()
-    {
-        if ( tableCellFlag )
-        {
-            // ignore paragraphs in table cells
-        }
-        else
-        {
-            write( EOL + EOL );
+    @Override
+    public void sectionTitle_(int level) {
+        if (level > 0) {
+            ensureBlankLine(); // always end headings with blank line to increase compatibility with arbitrary MD
+            // editors
         }
     }
 
-    /** {@inheritDoc} */
-    public void verbatim( SinkEventAttributes attributes )
-    {
-        write( EOL );
-        verbatimFlag = true;
-        write( EOL + NON_BOXED_VERBATIM_START_MARKUP + EOL );
+    @Override
+    public void list_() {
+        ensureBlankLine();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void verbatim_()
-    {
-        write( EOL + NON_BOXED_VERBATIM_END_MARKUP + EOL );
-        verbatimFlag = false;
+    @Override
+    public void listItem(SinkEventAttributes attributes) {
+        startContext(ElementContext.LIST_ITEM);
+        writeUnescaped(LIST_UNORDERED_ITEM_START_MARKUP);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void horizontalRule()
-    {
-        write( EOL + HORIZONTAL_RULE_MARKUP + EOL );
+    @Override
+    public void listItem_() {
+        endContext(ElementContext.LIST_ITEM);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void table()
-    {
-        write( EOL );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void table_()
-    {
-        if ( tableCaptionBuffer.length() > 0 )
-        {
-            text( tableCaptionBuffer.toString() + EOL );
+    @Override
+    public void numberedList(int numbering, SinkEventAttributes attributes) {
+        // markdown only supports decimal numbering
+        if (numbering != NUMBERING_DECIMAL) {
+            LOGGER.warn(
+                    "{}Markdown only supports numbered item with decimal style ({}) but requested was style {}, falling back to decimal style",
+                    getLocationLogPrefix(),
+                    NUMBERING_DECIMAL,
+                    numbering);
         }
-
-        resetTableCaptionBuffer();
     }
 
-    /** {@inheritDoc} */
-    public void tableRows( int[] justification, boolean grid )
-    {
-        cellJustif = null; //justification;
-        gridFlag = grid;
-        headerRow = true;
+    @Override
+    public void numberedList_() {
+        writeUnescaped(EOL);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableRows_()
-    {
+    @Override
+    public void numberedListItem(SinkEventAttributes attributes) {
+        startContext(ElementContext.LIST_ITEM);
+        writeUnescaped(LIST_ORDERED_ITEM_START_MARKUP);
+    }
+
+    @Override
+    public void numberedListItem_() {
+        listItem_(); // identical for both numbered and not numbered list item
+    }
+
+    @Override
+    public void definitionList(SinkEventAttributes attributes) {
+        LOGGER.warn(
+                "{}Definition list not natively supported in Markdown, rendering HTML instead", getLocationLogPrefix());
+        ensureBlankLine();
+        writeUnescaped("<dl>" + EOL);
+    }
+
+    @Override
+    public void definitionList_() {
+        writeUnescaped("</dl>" + BLANK_LINE);
+    }
+
+    @Override
+    public void definedTerm(SinkEventAttributes attributes) {
+        writeUnescaped("<dt>");
+    }
+
+    @Override
+    public void definedTerm_() {
+        writeUnescaped("</dt>" + EOL);
+    }
+
+    @Override
+    public void definition(SinkEventAttributes attributes) {
+        writeUnescaped("<dd>");
+    }
+
+    @Override
+    public void definition_() {
+        writeUnescaped("</dd>" + EOL);
+    }
+
+    @Override
+    public void pageBreak() {
+        LOGGER.warn("Ignoring unsupported page break in Markdown");
+    }
+
+    @Override
+    public void paragraph(SinkEventAttributes attributes) {
+        // ignore paragraphs outside container contexts
+        if (elementContextStack.element().isContainer()) {
+            ensureBlankLine();
+            writeUnescaped(getContainerLinePrefixes());
+        }
+    }
+
+    @Override
+    public void paragraph_() {
+        // ignore paragraphs outside container contexts
+        if (elementContextStack.element().isContainer()) {
+            ensureBlankLine();
+        }
+    }
+
+    @Override
+    public void verbatim(SinkEventAttributes attributes) {
+        // always assume is supposed to be monospaced (i.e. emitted inside a <pre><code>...</code></pre>)
+        startContext(ElementContext.CODE_BLOCK);
+        writeUnescaped(VERBATIM_START_MARKUP + EOL);
+        writeUnescaped(getContainerLinePrefixes());
+    }
+
+    @Override
+    public void verbatim_() {
+        ensureBeginningOfLine();
+        writeUnescaped(getContainerLinePrefixes());
+        writeUnescaped(VERBATIM_END_MARKUP + BLANK_LINE);
+        endContext(ElementContext.CODE_BLOCK);
+    }
+
+    @Override
+    public void blockquote(SinkEventAttributes attributes) {
+        startContext(ElementContext.BLOCKQUOTE);
+        writeUnescaped(BLOCKQUOTE_START_MARKUP);
+    }
+
+    @Override
+    public void blockquote_() {
+        endContext(ElementContext.BLOCKQUOTE);
+    }
+
+    @Override
+    public void horizontalRule(SinkEventAttributes attributes) {
+        ensureBeginningOfLine();
+        writeUnescaped(HORIZONTAL_RULE_MARKUP + BLANK_LINE);
+        writeUnescaped(getContainerLinePrefixes());
+    }
+
+    @Override
+    public void table(SinkEventAttributes attributes) {
+        ensureBlankLine();
+        writeUnescaped(getContainerLinePrefixes());
+    }
+
+    @Override
+    public void tableRows(int[] justification, boolean grid) {
+        if (justification != null) {
+            cellJustif = Arrays.stream(justification).boxed().collect(Collectors.toCollection(ArrayList::new));
+        } else {
+            cellJustif = new ArrayList<>();
+        }
+        // grid flag is not supported
+        isFirstTableRow = true;
+    }
+
+    @Override
+    public void tableRows_() {
         cellJustif = null;
-        gridFlag = false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableRow()
-    {
-        bufferFlag = true;
+    @Override
+    public void tableRow(SinkEventAttributes attributes) {
         cellCount = 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableRow_()
-    {
-        bufferFlag = false;
+    @Override
+    public void tableRow_() {
+        if (isFirstTableRow && !tableHeaderCellFlag) {
+            // emit empty table header as this is mandatory for GFM table extension
+            // (https://stackoverflow.com/a/17543474/5155923)
+            writeEmptyTableHeader();
+            writeTableDelimiterRow();
+            tableHeaderCellFlag = false;
+            isFirstTableRow = false;
+            // afterwards emit the first row
+        }
 
-        // write out the header row first, then the data in the buffer
-        buildRowLine();
+        writeUnescaped(TABLE_ROW_PREFIX);
 
-        write( TABLE_ROW_SEPARATOR_MARKUP );
-
-        write( buffer.toString() );
+        writeUnescaped(buffer.toString());
 
         resetBuffer();
 
-        write( EOL );
+        writeUnescaped(EOL);
 
-        if ( headerRow )
-        {
-           write( rowLine );
-           headerRow = false;
+        if (isFirstTableRow) {
+            // emit delimiter row
+            writeTableDelimiterRow();
+            isFirstTableRow = false;
         }
 
         // only reset cell count if this is the last row
         cellCount = 0;
     }
 
-    /** Construct a table row. */
-    private void buildRowLine()
-    {
-        StringBuilder rLine = new StringBuilder( TABLE_ROW_SEPARATOR_MARKUP );
+    private void writeEmptyTableHeader() {
+        writeUnescaped(TABLE_ROW_PREFIX);
+        for (int i = 0; i < cellCount; i++) {
+            writeUnescaped(StringUtils.repeat(String.valueOf(SPACE), 3) + TABLE_CELL_SEPARATOR_MARKUP);
+        }
+        writeUnescaped(EOL);
+        writeUnescaped(getContainerLinePrefixes());
+    }
 
-        for ( int i = 0; i < cellCount; i++ )
-        {
-            if ( cellJustif != null )
-            {
-                switch ( cellJustif[i] )
-                {
-                case 1:
-                    rLine.append( TABLE_COL_LEFT_ALIGNED_MARKUP );
+    /** Emit the delimiter row which determines the alignment */
+    private void writeTableDelimiterRow() {
+        writeUnescaped(TABLE_ROW_PREFIX);
+        int justification = Sink.JUSTIFY_LEFT;
+        for (int i = 0; i < cellCount; i++) {
+            // keep previous column's alignment in case too few are specified
+            if (cellJustif != null && cellJustif.size() > i) {
+                justification = cellJustif.get(i);
+            }
+            switch (justification) {
+                case Sink.JUSTIFY_RIGHT:
+                    writeUnescaped(TABLE_COL_RIGHT_ALIGNED_MARKUP);
                     break;
-                case 2:
-                    rLine.append( TABLE_COL_RIGHT_ALIGNED_MARKUP );
+                case Sink.JUSTIFY_CENTER:
+                    writeUnescaped(TABLE_COL_CENTER_ALIGNED_MARKUP);
                     break;
                 default:
-                    rLine.append( TABLE_COL_DEFAULT_ALIGNED_MARKUP );
+                    writeUnescaped(TABLE_COL_LEFT_ALIGNED_MARKUP);
+                    break;
+            }
+            writeUnescaped(TABLE_CELL_SEPARATOR_MARKUP);
+        }
+        writeUnescaped(EOL);
+    }
+
+    @Override
+    public void tableCell(SinkEventAttributes attributes) {
+        if (attributes != null) {
+            // evaluate alignment attributes
+            final int cellJustification;
+            if (attributes.containsAttributes(SinkEventAttributeSet.LEFT)) {
+                cellJustification = Sink.JUSTIFY_LEFT;
+            } else if (attributes.containsAttributes(SinkEventAttributeSet.RIGHT)) {
+                cellJustification = Sink.JUSTIFY_RIGHT;
+            } else if (attributes.containsAttributes(SinkEventAttributeSet.CENTER)) {
+                cellJustification = Sink.JUSTIFY_CENTER;
+            } else {
+                cellJustification = -1;
+            }
+            if (cellJustification > -1) {
+                if (cellJustif.size() > cellCount) {
+                    cellJustif.set(cellCount, cellJustification);
+                } else if (cellJustif.size() == cellCount) {
+                    cellJustif.add(cellJustification);
+                } else {
+                    // create non-existing justifications for preceding columns
+                    for (int precedingCol = cellJustif.size(); precedingCol < cellCount; precedingCol++) {
+                        cellJustif.add(Sink.JUSTIFY_LEFT);
+                    }
+                    cellJustif.add(cellJustification);
                 }
             }
-            else
-            {
-                rLine.append( TABLE_COL_DEFAULT_ALIGNED_MARKUP );
-            }
         }
-        rLine.append( EOL );
-
-        this.rowLine = rLine.toString();
+        elementContextStack.add(ElementContext.TABLE_CELL);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableCell()
-    {
-        tableCell( false );
+    @Override
+    public void tableHeaderCell(SinkEventAttributes attributes) {
+        tableCell(attributes);
+        tableHeaderCellFlag = true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableHeaderCell()
-    {
-        tableCell( true );
-    }
-
-    /**
-     * Starts a table cell.
-     *
-     * @param headerRow If this cell is part of a header row.
-     */
-    public void tableCell( boolean headerRow )
-    {
-        tableCellFlag = true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void tableCell_()
-    {
+    @Override
+    public void tableCell_() {
         endTableCell();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableHeaderCell_()
-    {
+    @Override
+    public void tableHeaderCell_() {
         endTableCell();
     }
 
     /**
      * Ends a table cell.
      */
-    private void endTableCell()
-    {
-        tableCellFlag = false;
-        buffer.append( TABLE_CELL_SEPARATOR_MARKUP );
+    private void endTableCell() {
+        endContext(ElementContext.TABLE_CELL);
+        buffer.append(TABLE_CELL_SEPARATOR_MARKUP);
         cellCount++;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableCaption()
-    {
-        tableCaptionFlag = true;
+    @Override
+    public void tableCaption(SinkEventAttributes attributes) {
+        elementContextStack.add(ElementContext.TABLE_CAPTION);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void tableCaption_()
-    {
-        tableCaptionFlag = false;
+    @Override
+    public void tableCaption_() {
+        endContext(ElementContext.TABLE_CAPTION);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void figureCaption_()
-    {
-        write( EOL );
+    @Override
+    public void figure(SinkEventAttributes attributes) {
+        figureSrc = null;
+        elementContextStack.add(ElementContext.FIGURE);
+    }
+
+    @Override
+    public void figureGraphics(String name, SinkEventAttributes attributes) {
+        figureSrc = escapeMarkdown(name);
+        // is it a standalone image (outside a figure)?
+        if (elementContextStack.peek() != ElementContext.FIGURE) {
+            Object alt = attributes.getAttribute(SinkEventAttributes.ALT);
+            if (alt == null) {
+                alt = "";
+            }
+            writeImage(escapeMarkdown(alt.toString()), name);
+        }
+    }
+
+    @Override
+    public void figure_() {
+        endContext(ElementContext.FIGURE);
+        writeImage(buffer.toString(), figureSrc);
+    }
+
+    private void writeImage(String alt, String src) {
+        writeUnescaped("![");
+        writeUnescaped(alt);
+        writeUnescaped("](" + src + ")");
     }
 
     /** {@inheritDoc} */
-    public void figureGraphics( String name )
-    {
-        write( "<img src=\"" + name + "\" />" );
-    }
-
-    /** {@inheritDoc} */
-    public void anchor( String name )
-    {
-        //write( ANCHOR_START_MARKUP + name );
+    public void anchor(String name, SinkEventAttributes attributes) {
+        // write(ANCHOR_START_MARKUP + name);
         // TODO get implementation from Xhtml5 base sink
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void anchor_()
-    {
-        //write( ANCHOR_END_MARKUP );
+    @Override
+    public void anchor_() {
+        // write(ANCHOR_END_MARKUP);
     }
 
     /** {@inheritDoc} */
-    public void link( String name )
-    {
-        if ( !headerFlag )
-        {
-            write( LINK_START_1_MARKUP );
-            linkName = name;
-        }
+    public void link(String name, SinkEventAttributes attributes) {
+        writeUnescaped(LINK_START_1_MARKUP);
+        linkName = name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void link_()
-    {
-        if ( !headerFlag )
-        {
-            write( LINK_START_2_MARKUP );
-            text( linkName.startsWith( "#" ) ? linkName.substring( 1 ) : linkName );
-            write( LINK_END_MARKUP );
-            linkName = null;
-        }
+    @Override
+    public void link_() {
+        writeUnescaped(LINK_START_2_MARKUP);
+        text(linkName.startsWith("#") ? linkName.substring(1) : linkName);
+        writeUnescaped(LINK_END_MARKUP);
+        linkName = null;
     }
 
-    /**
-     * A link with a target.
-     *
-     * @param name The name of the link.
-     * @param target The link target.
-     */
-    public void link( String name, String target )
-    {
-        if ( !headerFlag )
-        {
-            write( LINK_START_1_MARKUP );
-        }
-    }
+    @Override
+    public void inline(SinkEventAttributes attributes) {
+        Queue<String> endMarkups = Collections.asLifoQueue(new LinkedList<>());
 
-    /**
-     * {@inheritDoc}
-     */
-    public void inline()
-    {
-        inline( null );
-    }
-
-    /** {@inheritDoc} */
-    public void inline( SinkEventAttributes attributes )
-    {
-        if ( !headerFlag )
-        {
-            List<String> tags = new ArrayList<>();
-
-            if ( attributes != null )
-            {
-
-                if ( attributes.containsAttribute( SinkEventAttributes.SEMANTICS, "italic" ) )
-                {
-                    write( ITALIC_START_MARKUP );
-                    tags.add( 0, ITALIC_END_MARKUP );
+        if (attributes != null
+                && elementContextStack.element() != ElementContext.CODE_BLOCK
+                && elementContextStack.element() != ElementContext.CODE_SPAN) {
+            // code excludes other styles in markdown
+            if (attributes.containsAttribute(SinkEventAttributes.SEMANTICS, "code")
+                    || attributes.containsAttribute(SinkEventAttributes.SEMANTICS, "monospaced")
+                    || attributes.containsAttribute(SinkEventAttributes.STYLE, "monospaced")) {
+                writeUnescaped(MONOSPACED_START_MARKUP);
+                endMarkups.add(MONOSPACED_END_MARKUP);
+                elementContextStack.add(ElementContext.CODE_SPAN);
+            } else {
+                // in XHTML "<em>" is used, but some tests still rely on the outdated "<italic>"
+                if (attributes.containsAttribute(SinkEventAttributes.SEMANTICS, "em")
+                        || attributes.containsAttribute(SinkEventAttributes.SEMANTICS, "italic")
+                        || attributes.containsAttribute(SinkEventAttributes.STYLE, "italic")) {
+                    writeUnescaped(ITALIC_START_MARKUP);
+                    endMarkups.add(ITALIC_END_MARKUP);
                 }
-
-                if ( attributes.containsAttribute( SinkEventAttributes.SEMANTICS, "bold" ) )
-                {
-                    write( BOLD_START_MARKUP );
-                    tags.add( 0, BOLD_END_MARKUP );
+                // in XHTML "<strong>" is used, but some tests still rely on the outdated "<bold>"
+                if (attributes.containsAttribute(SinkEventAttributes.SEMANTICS, "strong")
+                        || attributes.containsAttribute(SinkEventAttributes.SEMANTICS, "bold")
+                        || attributes.containsAttribute(SinkEventAttributes.STYLE, "bold")) {
+                    writeUnescaped(BOLD_START_MARKUP);
+                    endMarkups.add(BOLD_END_MARKUP);
                 }
-
-                if ( attributes.containsAttribute( SinkEventAttributes.SEMANTICS, "code" ) )
-                {
-                    write( MONOSPACED_START_MARKUP );
-                    tags.add( 0, MONOSPACED_END_MARKUP );
-                }
-
-            }
-
-            inlineStack.push( tags );
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void inline_()
-    {
-        if ( !headerFlag )
-        {
-            for ( String tag: inlineStack.pop() )
-            {
-                write( tag );
             }
         }
+        inlineStack.add(endMarkups);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void italic()
-    {
-        inline( SinkEventAttributeSet.Semantics.ITALIC );
+    @Override
+    public void inline_() {
+        for (String endMarkup : inlineStack.remove()) {
+            if (endMarkup.equals(MONOSPACED_END_MARKUP)) {
+                endContext(ElementContext.CODE_SPAN);
+            }
+            writeUnescaped(endMarkup);
+        }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void italic_()
-    {
+    @Override
+    public void italic() {
+        inline(SinkEventAttributeSet.Semantics.ITALIC);
+    }
+
+    @Override
+    public void italic_() {
         inline_();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void bold()
-    {
-        inline( SinkEventAttributeSet.Semantics.BOLD );
+    @Override
+    public void bold() {
+        inline(SinkEventAttributeSet.Semantics.BOLD);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void bold_()
-    {
+    @Override
+    public void bold_() {
         inline_();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void monospaced()
-    {
-        inline( SinkEventAttributeSet.Semantics.CODE );
+    @Override
+    public void monospaced() {
+        inline(SinkEventAttributeSet.Semantics.CODE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void monospaced_()
-    {
+    @Override
+    public void monospaced_() {
         inline_();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void lineBreak()
-    {
-        if ( headerFlag || bufferFlag )
-        {
-            buffer.append( EOL );
+    @Override
+    public void lineBreak(SinkEventAttributes attributes) {
+        if (elementContextStack.element() == ElementContext.CODE_BLOCK) {
+            writeUnescaped(EOL);
+        } else {
+            writeUnescaped("" + SPACE + SPACE + EOL);
         }
-        else if ( verbatimFlag )
-        {
-            write( EOL );
+        writeUnescaped(getContainerLinePrefixes());
+    }
+
+    @Override
+    public void nonBreakingSpace() {
+        writeUnescaped(NON_BREAKING_SPACE_MARKUP);
+    }
+
+    @Override
+    public void text(String text, SinkEventAttributes attributes) {
+        if (attributes != null) {
+            inline(attributes);
         }
-        else
-        {
-            write( BACKSLASH + EOL );
+        ElementContext currentContext = elementContextStack.element();
+        if (currentContext == ElementContext.TABLE_CAPTION) {
+            // table caption cannot even be emitted via XHTML in markdown as there is no suitable location
+            LOGGER.warn("{}Ignoring unsupported table caption in Markdown", getLocationLogPrefix());
+        } else {
+            String unifiedText = currentContext.escape(unifyEOLs(text));
+            writeUnescaped(unifiedText);
+        }
+        if (attributes != null) {
+            inline_();
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void nonBreakingSpace()
-    {
-        if ( headerFlag || bufferFlag )
-        {
-            buffer.append( NON_BREAKING_SPACE_MARKUP );
-        }
-        else
-        {
-            write( NON_BREAKING_SPACE_MARKUP );
-        }
+    @Override
+    public void rawText(String text) {
+        writeUnescaped(text);
     }
 
-    /** {@inheritDoc} */
-    public void text( String text )
-    {
-        if ( tableCaptionFlag )
-        {
-            tableCaptionBuffer.append( text );
-        }
-        else if ( headerFlag || bufferFlag )
-        {
-            buffer.append( text );
-        }
-        else if ( verbatimFlag )
-        {
-            verbatimContent( text );
-        }
-        else
-        {
-            content( text );
-        }
-    }
-
-    /** {@inheritDoc} */
-    public void rawText( String text )
-    {
-        write( text );
-    }
-
-    /** {@inheritDoc} */
-    public void comment( String comment )
-    {
-        rawText( ( startFlag ? "" : EOL ) + COMMENT_START + comment + COMMENT_END );
+    @Override
+    public void comment(String comment) {
+        rawText(COMMENT_START + comment + COMMENT_END);
     }
 
     /**
      * {@inheritDoc}
      *
-     * Unkown events just log a warning message but are ignored otherwise.
+     * Unknown events just log a warning message but are ignored otherwise.
      * @see org.apache.maven.doxia.sink.Sink#unknown(String,Object[],SinkEventAttributes)
      */
-    public void unknown( String name, Object[] requiredParams, SinkEventAttributes attributes )
-    {
-        getLog().warn( "Unknown Sink event '" + name + "', ignoring!" );
+    @Override
+    public void unknown(String name, Object[] requiredParams, SinkEventAttributes attributes) {
+        LOGGER.warn("{}Unknown Sink event '" + name + "', ignoring!", getLocationLogPrefix());
     }
 
     /**
-     * Write text to output.
      *
-     * @param text The text to write.
+     * @return {@code true} if any of the parent contexts require buffering
      */
-    protected void write( String text )
-    {
-        startFlag = false;
-        if ( tableCellFlag )
-        {
-            buffer.append( text );
-        }
-        else
-        {
-            writer.write( unifyEOLs( text ) );
+    private boolean requiresBuffering() {
+        return elementContextStack.stream().anyMatch(c -> c.requiresBuffering);
+    }
+
+    protected void writeUnescaped(String text) {
+        if (requiresBuffering()) {
+            buffer.append(text);
+        } else {
+            writer.write(text);
         }
     }
 
-    /**
-     * Write Apt escaped text to output.
-     *
-     * @param text The text to write.
-     */
-    protected void content( String text )
-    {
-        write( escapeMarkdown( text ) );
-    }
-
-    /**
-     * Write verbatim text to output.
-     *
-     * @param text The text to write.
-     */
-    protected void verbatimContent( String text )
-    {
-        write( text );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public void flush()
-    {
+    @Override
+    public void flush() {
         writer.flush();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void close()
-    {
+    @Override
+    public void close() {
         writer.close();
 
         init();
@@ -1101,49 +928,63 @@ public class MarkdownSink
     // ----------------------------------------------------------------------
 
     /**
-     * Escape special characters in a text in Markdown:
+     * First use XML escaping (leveraging the predefined entities, for browsers)
+     * afterwards escape special characters in a text with a leading backslash (for markdown parsers)
      *
      * <pre>
-     * \~, \=, \-, \+, \*, \[, \], \<, \>, \{, \}, \\
+     * \, `, *, _, {, }, [, ], (, ), #, +, -, ., !
      * </pre>
      *
      * @param text the String to escape, may be null
      * @return the text escaped, "" if null String input
+     * @see <a href="https://daringfireball.net/projects/markdown/syntax#backslash">Backslash Escapes</a>
      */
-    private static String escapeMarkdown( String text )
-    {
-        if ( text == null )
-        {
+    private static String escapeMarkdown(String text) {
+        if (text == null) {
             return "";
         }
-
+        text = HtmlTools.escapeHTML(text, true); // assume UTF-8 output, i.e. only use the mandatory XML entities
         int length = text.length();
-        StringBuilder buffer = new StringBuilder( length );
+        StringBuilder buffer = new StringBuilder(length);
 
-        for ( int i = 0; i < length; ++i )
-        {
-            char c = text.charAt( i );
-            switch ( c )
-            { // 0080
+        for (int i = 0; i < length; ++i) {
+            char c = text.charAt(i);
+            switch (c) {
                 case '\\':
-                case '~':
-                case '=':
-                case '+':
+                case '`':
                 case '*':
-                case '[':
-                case ']':
-                case '<':
-                case '>':
+                case '_':
                 case '{':
                 case '}':
-                    buffer.append( '\\' );
-                    buffer.append( c );
+                case '[':
+                case ']':
+                case '(':
+                case ')':
+                case '#':
+                case '+':
+                case '-':
+                case '.':
+                case '!':
+                    buffer.append('\\');
+                    buffer.append(c);
                     break;
                 default:
-                    buffer.append( c );
+                    buffer.append(c);
             }
         }
 
         return buffer.toString();
+    }
+
+    /**
+     * Escapes the pipe character according to <a href="https://github.github.com/gfm/#tables-extension-">GFM Table Extension</a> in addition
+     * to the regular markdown escaping.
+     * @param text
+     * @return the escaped text
+     * @see {@link #escapeMarkdown(String)
+     */
+    private static String escapeForTableCell(String text) {
+
+        return escapeMarkdown(text).replace("|", "\\|");
     }
 }

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.util;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,25 +16,21 @@ package org.apache.maven.doxia.util;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.util;
+
+import javax.imageio.ImageIO;
+import javax.swing.text.MutableAttributeSet;
 
 import java.awt.image.BufferedImage;
-
 import java.io.File;
 import java.io.IOException;
-
 import java.net.URL;
-
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
-
 import java.util.Date;
 import java.util.Locale;
-
-import javax.imageio.ImageIO;
-
-import javax.swing.text.MutableAttributeSet;
 
 import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
 
@@ -47,10 +41,7 @@ import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
  * @author ltheussl
  * @since 1.1
  */
-public class DoxiaUtils
-{
-    private static final int MINUS_ONE = 0xFF;
-
+public class DoxiaUtils {
     /**
      * Checks if the given string corresponds to an internal link,
      * ie it is a link to an anchor within the same document.
@@ -65,9 +56,8 @@ public class DoxiaUtils
      * @see #isExternalLink(String)
      * @see #isLocalLink(String)
      */
-    public static boolean isInternalLink( final String link )
-    {
-        return link.startsWith( "#" );
+    public static boolean isInternalLink(final String link) {
+        return link.startsWith("#");
     }
 
     /**
@@ -89,13 +79,15 @@ public class DoxiaUtils
      * @see #isInternalLink(String)
      * @see #isLocalLink(String)
      */
-    public static boolean isExternalLink( final String link )
-    {
-        String text = link.toLowerCase( Locale.ENGLISH );
+    public static boolean isExternalLink(final String link) {
+        String text = link.toLowerCase(Locale.ENGLISH);
 
-        return ( text.startsWith( "http:/" ) || text.startsWith( "https:/" )
-            || text.startsWith( "ftp:/" ) || text.startsWith( "mailto:" )
-            || text.startsWith( "file:/" ) || text.contains( "://" ) );
+        return (text.startsWith("http:/")
+                || text.startsWith("https:/")
+                || text.startsWith("ftp:/")
+                || text.startsWith("mailto:")
+                || text.startsWith("file:/")
+                || text.contains("://"));
     }
 
     /**
@@ -114,136 +106,88 @@ public class DoxiaUtils
      * @see #isExternalLink(String)
      * @see #isInternalLink(String)
      */
-    public static boolean isLocalLink( final String link )
-    {
-        return ( !isExternalLink( link ) && !isInternalLink( link ) );
+    public static boolean isLocalLink(final String link) {
+        return (!isExternalLink(link) && !isInternalLink(link));
     }
 
     /**
      * Construct a valid Doxia id.
      *
      * <p>
-     *   This method is equivalent to {@link #encodeId(java.lang.String, boolean) encodeId( id, false )}.
-     * </p>
-     *
-     * @param id The id to be encoded.
-     *      May be null in which case null is returned.
-     * @return The trimmed and encoded id, or null if id is null.
-     * @see #encodeId(java.lang.String, boolean)
-     */
-    public static String encodeId( final String id )
-    {
-        return encodeId( id, false );
-    }
-
-    /**
-     * Construct a valid Doxia id.
-     *
-     * <p>
-     *   A valid Doxia id obeys the same constraints as an HTML ID or NAME token.
-     *   According to the <a href="http://www.w3.org/TR/html4/types.html#type-name">
-     *   HTML 4.01 specification section 6.2 SGML basic types</a>:
-     * </p>
-     * <p>
-     *   <i>ID and NAME tokens must begin with a letter ([A-Za-z]) and may be
-     *   followed by any number of letters, digits ([0-9]), hyphens ("-"),
-     *   underscores ("_"), colons (":"), and periods (".").</i>
-     * </p>
-     * <p>
-     *   According to <a href="http://www.w3.org/TR/xhtml1/#C_8">XHTML 1.0
-     *   section C.8. Fragment Identifiers</a>:
-     * </p>
-     * <p>
-     *   <i>When defining fragment identifiers to be backward-compatible, only
-     *   strings matching the pattern [A-Za-z][A-Za-z0-9:_.-]* should be used.</i>
+     *   A valid Doxia id corresponds to an XML id which is a {code NCName} which is in turn identical
+     *   to a <a href="https://www.w3.org/TR/REC-xml/#NT-Name">{@code Name}</a>, but without a colon
+     *   and without any character above {@code 0x7F}.
      * </p>
      * <p>
      *   To achieve this we need to convert the <i>id</i> String. Two conversions
      *   are necessary and one is done to get prettier ids:
      * </p>
      * <ol>
-     *   <li>Remove whitespace at the start and end before starting to process</li>
-     *   <li>If the first character is not a letter, prepend the id with the letter 'a'</li>
-     *   <li>Any spaces are replaced with an underscore '_'</li>
+     *   <li>Trim with {@link String#trim()} before starting to process,</li>
+     *   <li>if the first character is not a {@code NameStartChar} prepend the letter 'a',</li>
+     *   <li>any space character ({@code 0x20}) is replaced with an underscore,</li>
      *   <li>
-     *     Any characters not matching the above pattern are either dropped,
-     *     or replaced according to the rules specified in the
-     *     <a href="http://www.w3.org/TR/html4/appendix/notes.html#non-ascii-chars">HTML specs</a>.
+     *     any character not matching the above pattern is either dropped,
+     *     or replaced with its UTF-8 encoding where each byte is prepended with a dot.
      *   </li>
      * </ol>
-     * <p>
-     *   For letters, the case is preserved in the conversion.
-     * </p>
      *
      * <p>
      * Here are some examples:
      * </p>
      * <pre>
-     * DoxiaUtils.encodeId( null )        = null
-     * DoxiaUtils.encodeId( "" )          = "a"
-     * DoxiaUtils.encodeId( "  " )        = "a"
-     * DoxiaUtils.encodeId( " _ " )       = "a_"
-     * DoxiaUtils.encodeId( "1" )         = "a1"
-     * DoxiaUtils.encodeId( "1anchor" )   = "a1anchor"
-     * DoxiaUtils.encodeId( "_anchor" )   = "a_anchor"
-     * DoxiaUtils.encodeId( "a b-c123 " ) = "a_b-c123"
-     * DoxiaUtils.encodeId( "   anchor" ) = "anchor"
-     * DoxiaUtils.encodeId( "myAnchor" )  = "myAnchor"
+     * DoxiaUtils.encodeId(null)        = null
+     * DoxiaUtils.encodeId("")          = null
+     * DoxiaUtils.encodeId("  ")        = null
+     * DoxiaUtils.encodeId(" _ ")       = "_"
+     * DoxiaUtils.encodeId("1")         = "a1"
+     * DoxiaUtils.encodeId("1anchor")   = "a1anchor"
+     * DoxiaUtils.encodeId("_anchor")   = "_anchor"
+     * DoxiaUtils.encodeId("a b-c123 ") = "a_b-c123"
+     * DoxiaUtils.encodeId("   anchor") = "anchor"
+     * DoxiaUtils.encodeId("myAnchor")  = "myAnchor"
+     * DoxiaUtils.encodeId("€")         = "a.E2.82.AC"
      * </pre>
      *
-     * @param id The id to be encoded.
-     *      May be null in which case null is returned.
-     * @param chop true if non-ASCII characters should be ignored.
-     * If false, any non-ASCII characters will be replaced as specified above.
+     * @param text The text to be encoded.
+     *      May be null, empty or blank in which case null is returned.
      * @return The trimmed and encoded id, or null if id is null.
      * If id is not null, the return value is guaranteed to be a valid Doxia id.
      * @see #isValidId(java.lang.String)
      * @since 1.1.1
      */
-    public static String encodeId( final String id, final boolean chop )
-    {
-        if ( id == null )
-        {
+    public static String encodeId(final String text) {
+        if (text == null) {
             return null;
         }
 
-        final String idd = id.trim();
-        int length = idd.length();
+        final String textt = text.trim();
+        int length = textt.length();
 
-        if ( length == 0 )
-        {
-            return "a";
+        if (length == 0) {
+            return null;
         }
 
-        StringBuilder buffer = new StringBuilder( length );
+        StringBuilder buffer = new StringBuilder(length);
 
-        for ( int i = 0; i < length; ++i )
-        {
-            char c = idd.charAt( i );
+        for (int i = 0; i < length; ++i) {
+            char c = textt.charAt(i);
 
-            if ( ( i == 0 ) && ( !isAsciiLetter( c ) ) )
-            {
-                buffer.append( 'a' );
+            if ((i == 0) && !(isAsciiLetter(c) || c == '_')) {
+                buffer.append('a');
             }
 
-            if ( c == ' ' )
-            {
-                buffer.append( '_' );
-            }
-            else if ( isAsciiLetter( c ) || isAsciiDigit( c ) || ( c == '-' ) || ( c == '_' ) || ( c == ':' )
-                            || ( c == '.' ) )
-            {
-                buffer.append( c );
-            }
-            else if ( !chop )
-            {
+            if (c == ' ') {
+                buffer.append('_');
+            } else if (isAsciiLetter(c) || isAsciiDigit(c) || (c == '-') || (c == '_') || (c == '.')) {
+                buffer.append(c);
+            } else {
 
-                byte[] bytes = String.valueOf( c ).getBytes( StandardCharsets.UTF_8 );
+                byte[] bytes = String.valueOf(c).getBytes(StandardCharsets.UTF_8);
 
-                for ( byte aByte : bytes )
-                {
-                    buffer.append( '.' );
-                    buffer.append( String.format( "%02X", aByte ) );
+                for (byte aByte : bytes) {
+                    buffer.append('.');
+                    buffer.append(String.format("%02X", aByte));
                 }
             }
         }
@@ -252,46 +196,27 @@ public class DoxiaUtils
     }
 
     /**
-     * Convert a byte to it's hexadecimal equivalent.
-     *
-     * @param b the byte value.
-     * @return the result of Integer.toHexString( b &amp; 0xFF ).
-     * @since 1.1.1
-     * @deprecated Use {@code String.format( "%02X", bytes[j] )}
-     */
-    @Deprecated
-    public static String byteToHex( final byte b )
-    {
-        return Integer.toHexString( b & MINUS_ONE );
-    }
-
-    /**
      * Determines if the specified text is a valid id according to the rules
      * laid out in {@link #encodeId(String)}.
      *
-     * @param text The text to be tested.
-     *      May be null in which case false is returned.
+     * @param text The id to be tested.
+     *      May be null or empty in which case false is returned.
      * @return <code>true</code> if the text is a valid id, otherwise <code>false</code>.
      * @see #encodeId(String)
      */
-    public static boolean isValidId( final String text )
-    {
-        if ( text == null || text.length() == 0 )
-        {
+    public static boolean isValidId(final String text) {
+        if (text == null || text.length() == 0) {
             return false;
         }
 
-        for ( int i = 0; i < text.length(); ++i )
-        {
-            char c = text.charAt( i );
+        for (int i = 0; i < text.length(); ++i) {
+            char c = text.charAt(i);
 
-            if ( isAsciiLetter( c ) )
-            {
+            if (isAsciiLetter(c) || c == '_') {
                 continue;
             }
 
-            if ( ( i == 0 ) || ( c == ' ' ) || ( !isAsciiDigit( c ) && c != '-' && c != '_' && c != ':' && c != '.' ) )
-            {
+            if ((i == 0) || (!isAsciiDigit(c) && c != '-' && c != '.')) {
                 return false;
             }
         }
@@ -299,13 +224,23 @@ public class DoxiaUtils
         return true;
     }
 
-    private static final SimpleDateFormat DATE_PARSER = new SimpleDateFormat( "", Locale.ENGLISH );
-    private static final ParsePosition DATE_PARSE_POSITION = new ParsePosition( 0 );
-    private static final String[] DATE_PATTERNS = new String[]
-    {
-        "yyyy-MM-dd", "yyyy/MM/dd", "yyyyMMdd", "yyyy", "dd.MM.yyyy", "dd MMM yyyy",
-        "dd MMM. yyyy", "MMMM yyyy", "MMM. dd, yyyy", "MMM. yyyy", "MMMM dd, yyyy",
-        "MMM d, ''yy", "MMM. ''yy", "MMMM ''yy"
+    private static final SimpleDateFormat DATE_PARSER = new SimpleDateFormat("", Locale.ENGLISH);
+    private static final ParsePosition DATE_PARSE_POSITION = new ParsePosition(0);
+    private static final String[] DATE_PATTERNS = new String[] {
+        "yyyy-MM-dd",
+        "yyyy/MM/dd",
+        "yyyyMMdd",
+        "yyyy",
+        "dd.MM.yyyy",
+        "dd MMM yyyy",
+        "dd MMM. yyyy",
+        "MMMM yyyy",
+        "MMM. dd, yyyy",
+        "MMM. yyyy",
+        "MMMM dd, yyyy",
+        "MMM d, ''yy",
+        "MMM. ''yy",
+        "MMMM ''yy"
     };
 
     /**
@@ -331,41 +266,34 @@ public class DoxiaUtils
      * @throws NullPointerException if str is null.
      * @since 1.1.1.
      */
-    public static Date parseDate( final String str )
-            throws ParseException
-    {
-        if ( "today".equalsIgnoreCase( str ) || "now".equalsIgnoreCase( str ) )
-        {
+    public static Date parseDate(final String str) throws ParseException {
+        if ("today".equalsIgnoreCase(str) || "now".equalsIgnoreCase(str)) {
             return new Date();
         }
 
-        for ( String datePattern : DATE_PATTERNS )
-        {
-            DATE_PARSER.applyPattern( datePattern );
-            DATE_PARSE_POSITION.setIndex( 0 );
-            final Date date = DATE_PARSER.parse( str, DATE_PARSE_POSITION );
+        for (String datePattern : DATE_PATTERNS) {
+            DATE_PARSER.applyPattern(datePattern);
+            DATE_PARSE_POSITION.setIndex(0);
+            final Date date = DATE_PARSER.parse(str, DATE_PARSE_POSITION);
 
-            if ( date != null && DATE_PARSE_POSITION.getIndex() == str.length() )
-            {
+            if (date != null && DATE_PARSE_POSITION.getIndex() == str.length()) {
                 return date;
             }
         }
 
-        throw new ParseException( "Unable to parse date: " + str, -1 );
+        throw new ParseException("Unable to parse date: " + str, -1);
     }
 
-      //
-     // private
+    //
+    // private
     //
 
-    private static boolean isAsciiLetter( final char c )
-    {
-        return ( ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' ) );
+    private static boolean isAsciiLetter(final char c) {
+        return ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'));
     }
 
-    private static boolean isAsciiDigit( final char c )
-    {
-        return ( c >= '0' && c <= '9' );
+    private static boolean isAsciiDigit(final char c) {
+        return (c >= '0' && c <= '9');
     }
 
     /**
@@ -380,35 +308,28 @@ public class DoxiaUtils
      *
      * @since 1.1.1
      */
-    public static MutableAttributeSet getImageAttributes( final String logo )
-            throws IOException
-    {
+    public static MutableAttributeSet getImageAttributes(final String logo) throws IOException {
         BufferedImage img;
 
-        if ( isExternalLink( logo ) )
-        {
-            img = ImageIO.read( new URL( logo ) );
-        }
-        else
-        {
-            img = ImageIO.read( new File( logo ) );
+        if (isExternalLink(logo)) {
+            img = ImageIO.read(new URL(logo));
+        } else {
+            img = ImageIO.read(new File(logo));
         }
 
-        if ( img == null )
-        {
+        if (img == null) {
             return null;
         }
 
         MutableAttributeSet atts = new SinkEventAttributeSet();
-        atts.addAttribute( SinkEventAttributeSet.WIDTH, Integer.toString( img.getWidth() ) );
-        atts.addAttribute( SinkEventAttributeSet.HEIGHT, Integer.toString( img.getHeight() ) );
+        atts.addAttribute(SinkEventAttributeSet.WIDTH, Integer.toString(img.getWidth()));
+        atts.addAttribute(SinkEventAttributeSet.HEIGHT, Integer.toString(img.getHeight()));
         // add other attributes?
 
         return atts;
     }
 
-    private DoxiaUtils()
-    {
+    private DoxiaUtils() {
         // utility class
     }
 }

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.sink;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,10 +28,7 @@ import java.io.OutputStream;
  * @author <a href="kenney@apache.org">Kenney Westerhof</a>
  * @since 1.0-alpha-9
  */
-public interface SinkFactory
-{
-    /** The Plexus SinkFactory Role. */
-    String ROLE = SinkFactory.class.getName();
+public interface SinkFactory {
 
     /**
      * Create a <code>Sink</code> into a file.
@@ -42,8 +38,7 @@ public interface SinkFactory
      * @return a <code>Sink</code> instance with a file as output.
      * @throws java.io.IOException if any.
      */
-    Sink createSink( File outputDir, String outputName )
-        throws IOException;
+    Sink createSink(File outputDir, String outputName) throws IOException;
 
     /**
      * Create a <code>Sink</code> into a file using a specified encoding.
@@ -56,8 +51,7 @@ public interface SinkFactory
      * @since 1.1
      * @throws java.io.IOException if any.
      */
-    Sink createSink( File outputDir, String outputName, String encoding )
-        throws IOException;
+    Sink createSink(File outputDir, String outputName, String encoding) throws IOException;
 
     /**
      * Create a <code>Sink</code> into an OutputStream.
@@ -67,8 +61,7 @@ public interface SinkFactory
      * @since 1.1
      * @throws java.io.IOException if any.
      */
-    Sink createSink( OutputStream out )
-        throws IOException;
+    Sink createSink(OutputStream out) throws IOException;
 
     /**
      * Create a <code>Sink</code> into an OutputStream using a specified encoding.
@@ -79,6 +72,5 @@ public interface SinkFactory
      * @since 1.1
      * @throws java.io.IOException if any.
      */
-    Sink createSink( OutputStream out, String encoding )
-        throws IOException;
+    Sink createSink(OutputStream out, String encoding) throws IOException;
 }

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,34 +16,32 @@ package org.apache.maven.doxia.macro;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro;
+
+import javax.inject.Named;
+import javax.inject.Singleton;
 
 import org.apache.maven.doxia.sink.Sink;
-import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
-import org.codehaus.plexus.component.annotations.Component;
 
 /**
  * A simple macro that prints out the key and value of some supplied parameters.
  */
-@Component( role = Macro.class, hint = "echo" )
-public class EchoMacro
-    extends AbstractMacro
-{
+@Singleton
+@Named("echo")
+public class EchoMacro extends AbstractMacro {
     /** {@inheritDoc} */
-    public void execute( Sink sink, MacroRequest request )
-    {
-        sink.verbatim( SinkEventAttributeSet.BOXED );
+    public void execute(Sink sink, MacroRequest request) {
+        sink.verbatim();
 
-        sink.text( "echo" + EOL );
+        sink.text("echo" + EOL);
 
-        for ( String key : request.getParameters().keySet() )
-        {
+        for (String key : request.getParameters().keySet()) {
             // TODO: DOXIA-242: separate or define internal params
-            if ( "parser".equals( key ) || "sourceContent".equals( key ) )
-            {
+            if ("parser".equals(key) || "sourceContent".equals(key)) {
                 continue;
             }
 
-            sink.text( key + " ---> " + request.getParameter( key ) + EOL );
+            sink.text(key + " ---> " + request.getParameter(key) + EOL);
         }
 
         sink.verbatim_();

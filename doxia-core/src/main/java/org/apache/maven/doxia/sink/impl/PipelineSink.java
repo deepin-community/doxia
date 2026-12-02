@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,24 +16,25 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
-
 import java.util.List;
 
 import org.apache.maven.doxia.sink.Sink;
 
 /**
  * May be used to invoke the same method on a List of Sinks.
+ * @deprecated Use the {@link SinkWrapper} approach which doesn't require the use of dynamic proxies.
  *
  * @author <a href="mailto:trygvis@inamo.no">Trygve Laugst&oslash;l</a>
+ * @see SinkWrapper
  */
-public class PipelineSink
-    implements InvocationHandler
-{
+@Deprecated
+public class PipelineSink implements InvocationHandler {
     private List<Sink> pipeline;
 
     /**
@@ -43,8 +42,7 @@ public class PipelineSink
      *
      * @param pipeline A List of Sinks.
      */
-    public PipelineSink( List<Sink> pipeline )
-    {
+    public PipelineSink(List<Sink> pipeline) {
         this.pipeline = pipeline;
     }
 
@@ -53,9 +51,8 @@ public class PipelineSink
      *
      * @param sink the Sink to add.
      */
-    public void addSink( Sink sink )
-    {
-        pipeline.add( sink );
+    public void addSink(Sink sink) {
+        pipeline.add(sink);
     }
 
     /**
@@ -70,12 +67,10 @@ public class PipelineSink
      * @param args an array of {@link java.lang.Object} objects.
      * @return a {@link java.lang.Object} object.
      */
-    public Object invoke( Object proxy, Method method, Object[] args )
-            throws IllegalAccessException, InvocationTargetException
-    {
-        for ( Sink sink : pipeline )
-        {
-            method.invoke( sink, args );
+    public Object invoke(Object proxy, Method method, Object[] args)
+            throws IllegalAccessException, InvocationTargetException {
+        for (Sink sink : pipeline) {
+            method.invoke(sink, args);
         }
 
         return null;
@@ -87,10 +82,8 @@ public class PipelineSink
      * @param pipeline A List of Sinks.
      * @return a {@link org.apache.maven.doxia.sink.Sink} object.
      */
-    public static Sink newInstance( List<Sink> pipeline )
-    {
-        return (Sink) Proxy.newProxyInstance( PipelineSink.class.getClassLoader(),
-                                              new Class<?>[]{Sink.class},
-                                              new PipelineSink( pipeline ) );
+    public static Sink newInstance(List<Sink> pipeline) {
+        return (Sink) Proxy.newProxyInstance(
+                PipelineSink.class.getClassLoader(), new Class<?>[] {Sink.class}, new PipelineSink(pipeline));
     }
 }

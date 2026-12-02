@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.xsd;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,9 @@ package org.apache.maven.doxia.xsd;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.xsd;
+
+import javax.xml.parsers.ParserConfigurationException;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -26,14 +27,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import junit.framework.AssertionFailedError;
-
-import org.apache.maven.doxia.parser.Parser;
-
-import org.codehaus.plexus.DefaultPlexusContainer;
-import org.codehaus.plexus.PlexusTestCase;
-import org.codehaus.plexus.logging.Logger;
-
+import org.apache.maven.doxia.util.XmlValidator;
+import org.codehaus.plexus.testing.PlexusTest;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -42,7 +41,9 @@ import org.xml.sax.SAXNotSupportedException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
-import org.xml.sax.helpers.XMLReaderFactory;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Abstract class to validate XML files.
@@ -51,10 +52,12 @@ import org.xml.sax.helpers.XMLReaderFactory;
  *
  * @since 1.2
  */
-public abstract class AbstractXmlValidator
-        extends PlexusTestCase
-{
-    protected static final String EOL = System.getProperty( "line.separator" );
+@PlexusTest
+public abstract class AbstractXmlValidator {
+
+    protected static final String EOL = System.getProperty("line.separator");
+
+    protected final Logger logger = LoggerFactory.getLogger(getClass());
 
     /** XMLReader to validate xml file */
     private XMLReader xmlReader;
@@ -62,29 +65,24 @@ public abstract class AbstractXmlValidator
     /** HTML5 does not have a DTD or XSD, include option to disable validation */
     private boolean validate = true;
 
-	/**
+    /**
      * Filter fail message.
      *
      * @param message not null
      * @return <code>true</code> if the given message will fail the test.
      * @since 1.1.1
      */
-    protected boolean isFailErrorMessage( String message )
-    {
-        return !( message.contains( "schema_reference.4: Failed to read schema document 'http://www.w3.org/2001/xml.xsd'" )
-            || message.contains( "cvc-complex-type.4: Attribute 'alt' must appear on element 'img'." )
-            || message.contains( "cvc-complex-type.2.4.a: Invalid content starting with element" )
-            || message.contains( "cvc-complex-type.2.4.a: Invalid content was found starting with element" )
-            || message.contains( "cvc-datatype-valid.1.2.1:" ) // Doxia allow space
-            || message.contains( "cvc-attribute.3:" ) ); // Doxia allow space
+    protected boolean isFailErrorMessage(String message) {
+        return !(message.contains("schema_reference.4: Failed to read schema document 'http://www.w3.org/2001/xml.xsd'")
+                || message.contains("cvc-complex-type.4: Attribute 'alt' must appear on element 'img'.")
+                || message.contains("cvc-complex-type.2.4.a: Invalid content starting with element")
+                || message.contains("cvc-complex-type.2.4.a: Invalid content was found starting with element")
+                || message.contains("cvc-datatype-valid.1.2.1:") // Doxia allow space
+                || message.contains("cvc-attribute.3:")); // Doxia allow space
     }
 
-    @Override
-    protected void tearDown()
-            throws Exception
-    {
-        super.tearDown();
-
+    @AfterEach
+    protected void tearDown() {
         xmlReader = null;
     }
 
@@ -96,32 +94,23 @@ public abstract class AbstractXmlValidator
      * @see #addNamespaces(String)
      * @see #getTestDocuments()
      */
-    public void testValidateFiles()
-        throws Exception
-    {
-        final Logger logger =
-            ( (DefaultPlexusContainer) getContainer() ).getLoggerManager().getLoggerForComponent( Parser.ROLE );
-
-        for ( Map.Entry<String, String> entry : getTestDocuments().entrySet() )
-        {
-            if ( logger.isDebugEnabled() )
-            {
-                logger.debug( "Validate '" + entry.getKey() + "'" );
+    @Test
+    public void testValidateFiles() throws Exception {
+        Map<String, String> testDocuments = getTestDocuments();
+        assertFalse(testDocuments.isEmpty(), "No test documents found");
+        for (Map.Entry<String, String> entry : testDocuments.entrySet()) {
+            if (logger.isDebugEnabled()) {
+                logger.debug("Validate '" + entry.getKey() + "'");
             }
 
-            List<ErrorMessage> errors = parseXML( entry.getValue() );
+            List<ErrorMessage> errors = parseXML(entry.getValue());
 
-            for ( ErrorMessage error : errors )
-            {
-                if ( isFailErrorMessage( error.getMessage() ) )
-                {
-                    fail( entry.getKey() + EOL + error.toString() );
-                }
-                else
-                {
-                    if ( logger.isDebugEnabled() )
-                    {
-                        logger.debug( entry.getKey() + EOL + error.toString() );
+            for (ErrorMessage error : errors) {
+                if (isFailErrorMessage(error.getMessage())) {
+                    fail(entry.getKey() + EOL + error.toString());
+                } else {
+                    if (logger.isDebugEnabled()) {
+                        logger.debug(entry.getKey() + EOL + error.toString());
                     }
                 }
             }
@@ -132,14 +121,13 @@ public abstract class AbstractXmlValidator
      * @param content xml content not null
      * @return xml content with the wanted Doxia namespace
      */
-    protected abstract String addNamespaces( String content );
+    protected abstract String addNamespaces(String content);
 
     /**
      * @return a Map &lt; filePath, fileContent &gt; of files to validate.
      * @throws IOException if any
      */
-    protected abstract Map<String,String> getTestDocuments()
-            throws IOException;
+    protected abstract Map<String, String> getTestDocuments() throws IOException;
 
     /**
      * Returns the EntityResolver that is used by the XMLReader for validation.
@@ -153,48 +141,41 @@ public abstract class AbstractXmlValidator
      * @return true if validation should be performed, false otherwise.
      */
     protected boolean isValidate() {
-		return validate;
-	}
+        return validate;
+    }
 
     /**
      * Sets whether the XMLReader should validate XML.
      * @param validate true if validation should be performed, false otherwise.
      */
     protected void setValidate(boolean validate) {
-		this.validate = validate;
-	}
+        this.validate = validate;
+    }
 
     // ----------------------------------------------------------------------
     // Private methods
     // ----------------------------------------------------------------------
 
-    private XMLReader getXMLReader()
-    {
-        if ( xmlReader == null )
-        {
-            try
-            {
-                xmlReader = XMLReaderFactory.createXMLReader( "org.apache.xerces.parsers.SAXParser" );
-                xmlReader.setFeature( "http://xml.org/sax/features/validation", validate );
-                xmlReader.setFeature( "http://apache.org/xml/features/validation/schema", validate );
-                xmlReader.setErrorHandler( new MessagesErrorHandler() );
-                xmlReader.setEntityResolver( getEntityResolver() );
-            }
-            catch ( SAXNotRecognizedException e )
-            {
-                throw new AssertionFailedError( "SAXNotRecognizedException: " + e.getMessage() );
-            }
-            catch ( SAXNotSupportedException e )
-            {
-                throw new AssertionFailedError( "SAXNotSupportedException: " + e.getMessage() );
-            }
-            catch ( SAXException e )
-            {
-                throw new AssertionFailedError( "SAXException: " + e.getMessage() );
+    private XMLReader getXMLReader() {
+        if (xmlReader == null) {
+            try {
+                XmlValidator validator = new XmlValidator();
+                validator.setValidate(validate);
+                validator.setDefaultHandler(new MessagesErrorHandler());
+                validator.setEntityResolver(getEntityResolver());
+                xmlReader = validator.getXmlReader();
+            } catch (SAXNotRecognizedException e) {
+                fail("SAXNotRecognizedException: " + e.getMessage());
+            } catch (SAXNotSupportedException e) {
+                fail("SAXNotSupportedException: " + e.getMessage());
+            } catch (SAXException e) {
+                fail("SAXException: " + e.getMessage());
+            } catch (ParserConfigurationException e) {
+                fail("ParserConfigurationException: " + e.getMessage());
             }
         }
 
-        ( (MessagesErrorHandler) xmlReader.getErrorHandler() ).clearMessages();
+        ((MessagesErrorHandler) xmlReader.getErrorHandler()).clearMessages();
 
         return xmlReader;
     }
@@ -205,21 +186,19 @@ public abstract class AbstractXmlValidator
      * @throws IOException is any
      * @throws SAXException if any
      */
-    private List<ErrorMessage> parseXML( String content )
-        throws IOException, SAXException
-    {
-        String xmlContent = addNamespaces( content );
+    private List<ErrorMessage> parseXML(String content) throws IOException, SAXException {
+        String xmlContent = addNamespaces(content);
 
-        MessagesErrorHandler errorHandler = (MessagesErrorHandler) getXMLReader().getErrorHandler();
+        XMLReader xmlReader = getXMLReader();
 
-        getXMLReader().parse( new InputSource( new StringReader( xmlContent ) ) );
+        MessagesErrorHandler errorHandler = (MessagesErrorHandler) xmlReader.getErrorHandler();
+
+        xmlReader.parse(new InputSource(new StringReader(xmlContent)));
 
         return errorHandler.getMessages();
     }
 
-    private static class ErrorMessage
-        extends DefaultHandler
-    {
+    private static class ErrorMessage extends DefaultHandler {
         private final String level;
         private final String publicID;
         private final String systemID;
@@ -227,9 +206,7 @@ public abstract class AbstractXmlValidator
         private final int columnNumber;
         private final String message;
 
-        ErrorMessage( String level, String publicID, String systemID, int lineNumber, int columnNumber,
-                             String message )
-        {
+        ErrorMessage(String level, String publicID, String systemID, int lineNumber, int columnNumber, String message) {
             super();
             this.level = level;
             this.publicID = publicID;
@@ -242,201 +219,158 @@ public abstract class AbstractXmlValidator
         /**
          * @return the level
          */
-        protected String getLevel()
-        {
+        protected String getLevel() {
             return level;
         }
 
         /**
          * @return the publicID
          */
-        protected String getPublicID()
-        {
+        protected String getPublicID() {
             return publicID;
         }
         /**
          * @return the systemID
          */
-        protected String getSystemID()
-        {
+        protected String getSystemID() {
             return systemID;
         }
         /**
          * @return the lineNumber
          */
-        protected int getLineNumber()
-        {
+        protected int getLineNumber() {
             return lineNumber;
         }
         /**
          * @return the columnNumber
          */
-        protected int getColumnNumber()
-        {
+        protected int getColumnNumber() {
             return columnNumber;
         }
         /**
          * @return the message
          */
-        protected String getMessage()
-        {
+        protected String getMessage() {
             return message;
         }
 
         /** {@inheritDoc} */
         @Override
-        public String toString()
-        {
-            StringBuilder sb = new StringBuilder( 512 );
+        public String toString() {
+            StringBuilder sb = new StringBuilder(512);
 
-            sb.append( level ).append( EOL );
-            sb.append( "  Public ID: " ).append( publicID ).append( EOL );
-            sb.append( "  System ID: " ).append( systemID ).append( EOL );
-            sb.append( "  Line number: " ).append( lineNumber ).append( EOL );
-            sb.append( "  Column number: " ).append( columnNumber ).append( EOL );
-            sb.append( "  Message: " ).append( message ).append( EOL );
+            sb.append(level).append(EOL);
+            sb.append("  Public ID: ").append(publicID).append(EOL);
+            sb.append("  System ID: ").append(systemID).append(EOL);
+            sb.append("  Line number: ").append(lineNumber).append(EOL);
+            sb.append("  Column number: ").append(columnNumber).append(EOL);
+            sb.append("  Message: ").append(message).append(EOL);
 
             return sb.toString();
         }
 
         /** {@inheritDoc} */
         @Override
-        public int hashCode()
-        {
+        public int hashCode() {
             final int prime = 31;
             int result = 1;
             result = prime * result + columnNumber;
-            result = prime * result + ( ( level == null ) ? 0 : level.hashCode() );
+            result = prime * result + ((level == null) ? 0 : level.hashCode());
             result = prime * result + lineNumber;
-            result = prime * result + ( ( message == null ) ? 0 : message.hashCode() );
-            result = prime * result + ( ( publicID == null ) ? 0 : publicID.hashCode() );
-            result = prime * result + ( ( systemID == null ) ? 0 : systemID.hashCode() );
+            result = prime * result + ((message == null) ? 0 : message.hashCode());
+            result = prime * result + ((publicID == null) ? 0 : publicID.hashCode());
+            result = prime * result + ((systemID == null) ? 0 : systemID.hashCode());
             return result;
         }
 
         /** {@inheritDoc} */
         @Override
-        public boolean equals( Object obj )
-        {
-            if ( this == obj )
-            {
+        public boolean equals(Object obj) {
+            if (this == obj) {
                 return true;
             }
-            if ( obj == null )
-            {
+            if (obj == null) {
                 return false;
             }
-            if ( getClass() != obj.getClass() )
-            {
+            if (getClass() != obj.getClass()) {
                 return false;
             }
             ErrorMessage other = (ErrorMessage) obj;
-            if ( columnNumber != other.getColumnNumber() )
-            {
+            if (columnNumber != other.getColumnNumber()) {
                 return false;
             }
-            if ( level == null )
-            {
-                if ( other.getLevel() != null )
-                {
+            if (level == null) {
+                if (other.getLevel() != null) {
                     return false;
                 }
-            }
-            else if ( !level.equals( other.getLevel() ) )
-            {
+            } else if (!level.equals(other.getLevel())) {
                 return false;
             }
-            if ( lineNumber != other.getLineNumber() )
-            {
+            if (lineNumber != other.getLineNumber()) {
                 return false;
             }
-            if ( message == null )
-            {
-                if ( other.getMessage() != null )
-                {
+            if (message == null) {
+                if (other.getMessage() != null) {
                     return false;
                 }
-            }
-            else if ( !message.equals( other.getMessage() ) )
-            {
+            } else if (!message.equals(other.getMessage())) {
                 return false;
             }
-            if ( publicID == null )
-            {
-                if ( other.getPublicID() != null )
-                {
+            if (publicID == null) {
+                if (other.getPublicID() != null) {
                     return false;
                 }
-            }
-            else if ( !publicID.equals( other.getPublicID() ) )
-            {
+            } else if (!publicID.equals(other.getPublicID())) {
                 return false;
             }
-            if ( systemID == null )
-            {
-                if ( other.getSystemID() != null )
-                {
+            if (systemID == null) {
+                if (other.getSystemID() != null) {
                     return false;
                 }
-            }
-            else if ( !systemID.equals( other.getSystemID() ) )
-            {
+            } else if (!systemID.equals(other.getSystemID())) {
                 return false;
             }
             return true;
         }
     }
 
-    private static class MessagesErrorHandler
-        extends DefaultHandler
-    {
+    private static class MessagesErrorHandler extends DefaultHandler {
         private final List<ErrorMessage> messages;
 
-        MessagesErrorHandler()
-        {
-            messages = new ArrayList<>( 8 );
+        MessagesErrorHandler() {
+            messages = new ArrayList<>(8);
         }
 
         /** {@inheritDoc} */
         @Override
-        public void warning( SAXParseException e )
-            throws SAXException
-        {
-            addMessage( "Warning", e );
+        public void warning(SAXParseException e) throws SAXException {
+            addMessage("Warning", e);
         }
 
         /** {@inheritDoc} */
         @Override
-        public void error( SAXParseException e )
-            throws SAXException
-        {
-            addMessage( "Error", e );
+        public void error(SAXParseException e) throws SAXException {
+            addMessage("Error", e);
         }
 
         /** {@inheritDoc} */
         @Override
-        public void fatalError( SAXParseException e )
-            throws SAXException
-        {
-            addMessage( "Fatal error", e );
+        public void fatalError(SAXParseException e) throws SAXException {
+            addMessage("Fatal error", e);
         }
 
-        private void addMessage( String pre, SAXParseException e )
-        {
-            ErrorMessage error =
-                new ErrorMessage( pre, e.getPublicId(), e.getSystemId(), e.getLineNumber(), e.getColumnNumber(),
-                                  e.getMessage() );
+        private void addMessage(String pre, SAXParseException e) {
+            ErrorMessage error = new ErrorMessage(
+                    pre, e.getPublicId(), e.getSystemId(), e.getLineNumber(), e.getColumnNumber(), e.getMessage());
 
-            messages.add( error );
+            messages.add(error);
         }
 
-        protected List<ErrorMessage> getMessages()
-        {
-            return Collections.unmodifiableList( messages );
+        protected List<ErrorMessage> getMessages() {
+            return Collections.unmodifiableList(messages);
         }
 
-        protected void clearMessages()
-        {
+        protected void clearMessages() {
             messages.clear();
         }
     }

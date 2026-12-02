@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser.module;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.parser.module;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser.module;
 
 /**
  * Provides definitions for a Doxia Parser module. This is used by the Doxia Site Tools to find which
@@ -25,8 +24,7 @@ package org.apache.maven.doxia.parser.module;
  *
  * @since 1.6
  */
-public interface ParserModule
-{
+public interface ParserModule {
     /**
      * Returns the directory that contains source files for a given module.
      *

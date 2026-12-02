@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,24 +16,31 @@ package org.apache.maven.doxia.parser;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser;
+
+import javax.inject.Inject;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
-
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Properties;
 
-import org.apache.maven.doxia.logging.Log;
-import org.apache.maven.doxia.logging.SystemStreamLog;
 import org.apache.maven.doxia.macro.Macro;
 import org.apache.maven.doxia.macro.MacroExecutionException;
 import org.apache.maven.doxia.macro.MacroRequest;
 import org.apache.maven.doxia.macro.manager.MacroManager;
 import org.apache.maven.doxia.macro.manager.MacroNotFoundException;
 import org.apache.maven.doxia.sink.Sink;
-import org.codehaus.plexus.component.annotations.Requirement;
+import org.apache.maven.doxia.sink.impl.CreateAnchorsForIndexEntriesFactory;
+import org.apache.maven.doxia.sink.impl.SinkWrapperFactory;
+import org.apache.maven.doxia.sink.impl.SinkWrapperFactoryComparator;
 
 /**
  * An abstract base class that defines some convenience methods for parsers.
@@ -44,58 +49,49 @@ import org.codehaus.plexus.component.annotations.Requirement;
  * @author Jason van Zyl
  * @since 1.0
  */
-public abstract class AbstractParser
-    implements Parser
-{
+public abstract class AbstractParser implements Parser {
     /** Indicates that a second parsing is required. */
     private boolean secondParsing = false;
 
-    @Requirement
+    @Inject
     private MacroManager macroManager;
 
-    /** Log instance. */
-    private Log logger;
+    @Inject
+    private Collection<SinkWrapperFactory> automaticallyRegisteredSinkWrapperFactories;
+
+    private final Collection<SinkWrapperFactory> manuallyRegisteredSinkWrapperFactories = new LinkedList<>();
 
     /**
      * Emit Doxia comment events when parsing comments?
      */
     private boolean emitComments = true;
 
+    private boolean emitAnchors = false;
+
     private static final String DOXIA_VERSION;
 
-    static
-    {
+    static {
         final Properties props = new Properties();
-        final InputStream is = AbstractParser.class.getResourceAsStream( "/build-info.properties" );
+        final InputStream is = AbstractParser.class.getResourceAsStream(
+                "/META-INF/maven/org.apache.maven.doxia/doxia-core/pom.properties");
 
-        if ( is == null )
-        {
-            props.setProperty( "version", "unknown" ); // should not happen
-        }
-        else
-        {
-            try
-            {
-                props.load( is );
-            }
-            catch ( IOException ex )
-            {
-                props.setProperty( "version", "unknown" ); // should not happen
-            }
-            finally
-            {
-                try
-                {
+        if (is == null) {
+            props.setProperty("version", "unknown"); // should not happen
+        } else {
+            try {
+                props.load(is);
+            } catch (IOException ex) {
+                props.setProperty("version", "unknown"); // should not happen
+            } finally {
+                try {
                     is.close();
-                }
-                catch ( IOException ex )
-                {
+                } catch (IOException ex) {
                     // oh well...
                 }
             }
         }
 
-        DOXIA_VERSION = props.getProperty( "version" );
+        DOXIA_VERSION = props.getProperty("version");
     }
 
     /**
@@ -103,14 +99,12 @@ public abstract class AbstractParser
      *
      * @return a int
      */
-    public int getType()
-    {
+    public int getType() {
         return UNKNOWN_TYPE;
     }
 
     /** {@inheritDoc} */
-    public void setEmitComments( boolean emitComments )
-    {
+    public void setEmitComments(boolean emitComments) {
         this.emitComments = emitComments;
     }
 
@@ -119,9 +113,18 @@ public abstract class AbstractParser
      *
      * @return a boolean
      */
-    public boolean isEmitComments()
-    {
+    public boolean isEmitComments() {
         return emitComments;
+    }
+
+    @Override
+    public boolean isEmitAnchorsForIndexableEntries() {
+        return emitAnchors;
+    }
+
+    @Override
+    public void setEmitAnchorsForIndexableEntries(boolean emitAnchors) {
+        this.emitAnchors = emitAnchors;
     }
 
     /**
@@ -135,14 +138,11 @@ public abstract class AbstractParser
      */
     // Made public right now because of the structure of the APT parser and
     // all its inner classes.
-    public void executeMacro( String macroId, MacroRequest request, Sink sink )
-        throws MacroExecutionException, MacroNotFoundException
-    {
-        Macro macro = getMacroManager().getMacro( macroId );
+    public void executeMacro(String macroId, MacroRequest request, Sink sink)
+            throws MacroExecutionException, MacroNotFoundException {
+        Macro macro = getMacroManager().getMacro(macroId);
 
-        macro.enableLogging( getLog() );
-
-        macro.execute( sink, request );
+        macro.execute(sink, request);
     }
 
     /**
@@ -151,24 +151,20 @@ public abstract class AbstractParser
      * @return the base directory
      * @deprecated this does not work in multi-module builds, see DOXIA-373
      */
-    protected File getBasedir()
-    {
+    protected File getBasedir() {
         // TODO: This is baaad, it should come in with the request.
         // (this is only used for macro requests, see AptParser)
 
-        String basedir = System.getProperty( "basedir" );
+        String basedir = System.getProperty("basedir");
 
-        if ( basedir != null )
-        {
-            return new File( basedir );
+        if (basedir != null) {
+            return new File(basedir);
         }
 
-        return new File( new File( "" ).getAbsolutePath() );
+        return new File(new File("").getAbsolutePath());
     }
 
     /**
-     * {@inheritDoc}
-     *
      * Convenience method to parse an arbitrary string and emit events into the given sink.
      *
      * @param string a string that provides the source input
@@ -176,15 +172,11 @@ public abstract class AbstractParser
      * @throws org.apache.maven.doxia.parser.ParseException if the string could not be parsed
      * @since 1.1
      */
-    public void parse( String string, Sink sink )
-        throws ParseException
-    {
-        this.parse( string, sink, null );
+    public void parse(String string, Sink sink) throws ParseException {
+        this.parse(string, sink, null);
     }
 
     /**
-     * {@inheritDoc}
-     *
      * Convenience method to parse an arbitrary string and emit events into the given sink.
      *
      * @param string a string that provides the source input
@@ -193,27 +185,40 @@ public abstract class AbstractParser
      * @throws org.apache.maven.doxia.parser.ParseException if the string could not be parsed
      * @since 1.10
      */
-    public void parse( String string, Sink sink, String reference )
-        throws ParseException
-    {
-        parse( new StringReader( string ), sink, reference );
+    public void parse(String string, Sink sink, String reference) throws ParseException {
+        parse(new StringReader(string), sink, reference);
     }
 
     /** {@inheritDoc} */
     @Override
-    public void parse( Reader source, Sink sink )
-        throws ParseException
-    {
-        parse( source, sink, null );
+    public void parse(Reader source, Sink sink) throws ParseException {
+        parse(source, sink, null);
     }
 
     /**
-     * Set <code>secondParsing</code> to true, if we need a second parsing.
+     * Creates a sink pipeline built from all registered {@link SinkWrapperFactory} objects.
+     * For secondary parsers (i.e. ones with {@link #isSecondParsing()} returning {@code true} just the given original sink is returned.
+     * @param sink
+     * @return the Sink pipeline to be used
+     */
+    protected Sink getWrappedSink(Sink sink) {
+        // no wrapping for secondary parsing
+        if (secondParsing) {
+            return sink;
+        }
+        Sink currentSink = sink;
+        for (SinkWrapperFactory factory : getSinkWrapperFactories()) {
+            currentSink = factory.createWrapper(currentSink);
+        }
+        return currentSink;
+    }
+
+    /**
+     * Set <code>secondParsing</code> to true, if this represents a secondary parsing of the same source.
      *
      * @param second true for second parsing
      */
-    public void setSecondParsing( boolean second )
-    {
+    public void setSecondParsing(boolean second) {
         this.secondParsing = second;
     }
 
@@ -223,32 +228,32 @@ public abstract class AbstractParser
      * @return true if we are currently parsing a second time
      * @since 1.1
      */
-    protected boolean isSecondParsing()
-    {
+    protected boolean isSecondParsing() {
         return secondParsing;
     }
 
-    /** {@inheritDoc} */
-    public void enableLogging( Log log )
-    {
-        this.logger = log;
+    @Override
+    public void addSinkWrapperFactory(SinkWrapperFactory factory) {
+        manuallyRegisteredSinkWrapperFactories.add(factory);
     }
 
     /**
-     * Returns the current logger for this parser.
-     * If no logger has been configured yet, a new SystemStreamLog is returned.
-     *
-     * @return Log
-     * @since 1.1
+     * Returns all sink wrapper factories (both registered automatically and manually). The collection is ordered in a way that
+     * the factories having the lowest priority come first (i.e. in reverse order).
+     * @return all sink wrapper factories in the reverse order
+     * @since 2.0.0
      */
-    protected Log getLog()
-    {
-        if ( logger == null )
-        {
-            logger = new SystemStreamLog();
+    protected List<SinkWrapperFactory> getSinkWrapperFactories() {
+        List<SinkWrapperFactory> effectiveSinkWrapperFactories = new ArrayList<>();
+        if (automaticallyRegisteredSinkWrapperFactories != null) {
+            effectiveSinkWrapperFactories.addAll(automaticallyRegisteredSinkWrapperFactories);
         }
-
-        return logger;
+        effectiveSinkWrapperFactories.addAll(manuallyRegisteredSinkWrapperFactories);
+        if (emitAnchors) {
+            effectiveSinkWrapperFactories.add(new CreateAnchorsForIndexEntriesFactory());
+        }
+        Collections.sort(effectiveSinkWrapperFactories, Collections.reverseOrder(new SinkWrapperFactoryComparator()));
+        return effectiveSinkWrapperFactories;
     }
 
     /**
@@ -257,8 +262,7 @@ public abstract class AbstractParser
      * @return the current {@link MacroManager}
      * @since 1.1
      */
-    protected MacroManager getMacroManager()
-    {
+    protected MacroManager getMacroManager() {
         return macroManager;
     }
 
@@ -269,8 +273,7 @@ public abstract class AbstractParser
      *
      * @since 1.1.2
      */
-    protected void init()
-    {
+    protected void init() {
         // nop
     }
 
@@ -280,8 +283,7 @@ public abstract class AbstractParser
      * @return the current Doxia version as a String
      * @since 1.2
      */
-    protected static String doxiaVersion()
-    {
+    protected static String doxiaVersion() {
         return DOXIA_VERSION;
     }
 }

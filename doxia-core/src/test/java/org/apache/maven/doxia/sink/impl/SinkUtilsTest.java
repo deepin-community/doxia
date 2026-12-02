@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,73 +16,70 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
 import javax.swing.text.AttributeSet;
 import javax.swing.text.MutableAttributeSet;
 
 import org.apache.maven.doxia.sink.SinkEventAttributes;
+import org.junit.jupiter.api.Test;
 
-import org.junit.Assert;
-import org.junit.Test;
-
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  *
  * @author ltheussl
  */
-public class SinkUtilsTest
-{
+public class SinkUtilsTest {
     /**
      * Test of getAttributeString method, of class SinkUtils.
      */
     @Test
-    public void testGetAttributeString()
-    {
-        assertEquals( "", SinkUtils.getAttributeString( null ) );
+    public void testGetAttributeString() {
+        assertEquals("", SinkUtils.getAttributeString(null));
 
-        AttributeSet att = new SinkEventAttributeSet( SinkEventAttributeSet.BOXED );
-        String expResult = " decoration=\"boxed\"";
-        String result = SinkUtils.getAttributeString( att );
-        assertEquals( expResult, result );
+        AttributeSet att = new SinkEventAttributeSet(SinkEventAttributeSet.SOURCE);
+        String expResult = " decoration=\"source\"";
+        String result = SinkUtils.getAttributeString(att);
+        assertEquals(expResult, result);
 
-        SinkEventAttributes at = new SinkEventAttributeSet( SinkEventAttributeSet.BOLD );
-        at.addAttributes( att );
-        expResult = " style=\"bold\" decoration=\"boxed\"";
-        result = SinkUtils.getAttributeString( at );
-        assertEquals( expResult, result );
+        SinkEventAttributes at = new SinkEventAttributeSet(SinkEventAttributeSet.BOLD);
+        at.addAttributes(att);
+        expResult = " style=\"bold\" decoration=\"source\"";
+        result = SinkUtils.getAttributeString(at);
+        assertEquals(expResult, result);
 
-        att = new SinkEventAttributeSet( "color", "red", "margin-left", "20px" );
+        att = new SinkEventAttributeSet("color", "red", "margin-left", "20px");
 
         at = new SinkEventAttributeSet();
-        at.addAttribute( SinkEventAttributeSet.STYLE, att );
+        at.addAttribute(SinkEventAttributeSet.STYLE, att);
         expResult = " style=\"color: red; margin-left: 20px\"";
-        result = SinkUtils.getAttributeString( at );
-        assertEquals( expResult, result );
+        result = SinkUtils.getAttributeString(at);
+        assertEquals(expResult, result);
     }
 
     /**
      * Test of filterAttributes method, of class SinkUtils.
      */
     @Test
-    public void testFilterAttributes()
-    {
-        Assert.assertNull( SinkUtils.filterAttributes( null, null ) );
+    public void testFilterAttributes() {
+        assertNull(SinkUtils.filterAttributes(null, null));
 
-        AttributeSet attributes = new SinkEventAttributeSet( 1 );
+        AttributeSet attributes = new SinkEventAttributeSet(1);
         String[] valids = null;
 
-        MutableAttributeSet result = SinkUtils.filterAttributes( attributes, valids );
-        assertEquals( 0, result.getAttributeCount() );
+        MutableAttributeSet result = SinkUtils.filterAttributes(attributes, valids);
+        assertEquals(0, result.getAttributeCount());
 
         valids = new String[] {};
-        result = SinkUtils.filterAttributes( attributes, valids );
-        assertEquals( 0, result.getAttributeCount() );
+        result = SinkUtils.filterAttributes(attributes, valids);
+        assertEquals(0, result.getAttributeCount());
 
-        result = SinkUtils.filterAttributes( SinkEventAttributeSet.BOLD, SinkUtils.SINK_BASE_ATTRIBUTES );
-        assertEquals( 1, result.getAttributeCount() );
+        result = SinkUtils.filterAttributes(SinkEventAttributeSet.BOLD, SinkUtils.SINK_BASE_ATTRIBUTES);
+        assertEquals(1, result.getAttributeCount());
 
-        result = SinkUtils.filterAttributes( SinkEventAttributeSet.CENTER, SinkUtils.SINK_BASE_ATTRIBUTES );
-        assertEquals( 0, result.getAttributeCount() );
+        result = SinkUtils.filterAttributes(SinkEventAttributeSet.CENTER, SinkUtils.SINK_BASE_ATTRIBUTES);
+        assertEquals(0, result.getAttributeCount());
     }
 }
