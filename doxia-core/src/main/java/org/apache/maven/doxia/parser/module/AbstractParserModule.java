@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser.module;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,15 +16,14 @@ package org.apache.maven.doxia.parser.module;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser.module;
 
 /**
  * An abstract base class that implements the ParserModule interface.
  *
  * @since 1.6
  */
-public abstract class AbstractParserModule
-    implements ParserModule
-{
+public abstract class AbstractParserModule implements ParserModule {
     /** The source directory. */
     private final String sourceDirectory;
 
@@ -39,9 +36,8 @@ public abstract class AbstractParserModule
     /**
      * Constructor with null.
      */
-    public AbstractParserModule()
-    {
-        this( null, null, (String[]) null );
+    public AbstractParserModule() {
+        this(null, null, (String[]) null);
     }
 
     /**
@@ -49,9 +45,8 @@ public abstract class AbstractParserModule
      *
      * @param parserId the parser id
      */
-    public AbstractParserModule( String parserId )
-    {
-        this( parserId, parserId, parserId );
+    public AbstractParserModule(String parserId) {
+        this(parserId, parserId, parserId);
     }
 
     /**
@@ -60,26 +55,8 @@ public abstract class AbstractParserModule
      * @param parserId the parser id
      * @param extension the file extension
      */
-    public AbstractParserModule( String parserId, String extension )
-    {
-        this( parserId, parserId, new String[] { extension } );
-    }
-
-    /**
-     * <p>Constructor for AbstractParserModule.</p>
-     *
-     * @param sourceDirectory not null
-     * @param extension not null
-     * @param parserId not null
-     * @since 1.1.1
-     * @deprecated can cause confusion with constructor with multiple extensions
-     */
-    protected AbstractParserModule( String sourceDirectory, String extension, String parserId )
-    {
-        super();
-        this.sourceDirectory = sourceDirectory;
-        this.extensions = new String[] { extension };
-        this.parserId = parserId;
+    public AbstractParserModule(String parserId, String extension) {
+        this(parserId, parserId, new String[] {extension});
     }
 
     /**
@@ -90,8 +67,7 @@ public abstract class AbstractParserModule
      * @param extensions not null
      * @since 1.7
      */
-    protected AbstractParserModule( String sourceDirectory, String parserId, String... extensions )
-    {
+    protected AbstractParserModule(String sourceDirectory, String parserId, String... extensions) {
         super();
         this.sourceDirectory = sourceDirectory;
         this.extensions = extensions;
@@ -103,8 +79,7 @@ public abstract class AbstractParserModule
      *
      * @return a {@link java.lang.String} object.
      */
-    public String getSourceDirectory()
-    {
+    public String getSourceDirectory() {
         return sourceDirectory;
     }
 
@@ -113,8 +88,7 @@ public abstract class AbstractParserModule
      *
      * @return an array of {@link java.lang.String} objects.
      */
-    public String[] getExtensions()
-    {
+    public String[] getExtensions() {
         return extensions;
     }
 
@@ -123,8 +97,7 @@ public abstract class AbstractParserModule
      *
      * @return a {@link java.lang.String} object.
      */
-    public String getParserId()
-    {
+    public String getParserId() {
         return parserId;
     }
 }

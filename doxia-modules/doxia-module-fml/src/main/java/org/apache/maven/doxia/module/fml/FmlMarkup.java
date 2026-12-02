@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.fml;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.module.fml;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.fml;
 
 import javax.swing.text.html.HTML.Tag;
 
@@ -32,10 +31,8 @@ import org.apache.maven.doxia.markup.HtmlMarkup;
  * @author ltheussl
  * @since 1.0
  */
-@SuppressWarnings( "checkstyle:interfaceistype" )
-public interface FmlMarkup
-    extends HtmlMarkup
-{
+@SuppressWarnings("checkstyle:interfaceistype")
+public interface FmlMarkup extends HtmlMarkup {
     /** FML namespace: "http://maven.apache.org/FML/1.0.1" */
     String FML_NAMESPACE = "http://maven.apache.org/FML/1.0.1";
 
@@ -47,61 +44,49 @@ public interface FmlMarkup
     // ----------------------------------------------------------------------
 
     /** Fml tag for <code>faqs</code> */
-    Tag FAQS_TAG = new Tag()
-    {
+    Tag FAQS_TAG = new Tag() {
         /** {@inheritDoc} */
-        public String toString()
-        {
+        public String toString() {
             return "faqs";
         }
     };
 
     /** Fml tag for <code>part</code> */
-    Tag PART_TAG = new Tag()
-    {
+    Tag PART_TAG = new Tag() {
         /** {@inheritDoc} */
-        public String toString()
-        {
+        public String toString() {
             return "part";
         }
     };
 
     /** Fml tag for <code>faq</code> */
-    Tag FAQ_TAG = new Tag()
-    {
+    Tag FAQ_TAG = new Tag() {
         /** {@inheritDoc} */
-        public String toString()
-        {
+        public String toString() {
             return "faq";
         }
     };
 
     /** Fml tag for <code>question</code> */
-    Tag QUESTION_TAG = new Tag()
-    {
+    Tag QUESTION_TAG = new Tag() {
         /** {@inheritDoc} */
-        public String toString()
-        {
+        public String toString() {
             return "question";
         }
     };
 
     /** Fml tag for <code>answer</code> */
-    Tag ANSWER_TAG = new Tag()
-    {
+    Tag ANSWER_TAG = new Tag() {
         /** {@inheritDoc} */
-        public String toString()
-        {
+        public String toString() {
             return "answer";
         }
     };
 
     /** Fml tag for <code>source</code> */
-    Tag SOURCE_TAG = new Tag()
-    {
+    Tag SOURCE_TAG = new Tag() {
         /** {@inheritDoc} */
-        public String toString()
-        {
+        public String toString() {
             return "source";
         }
     };
@@ -110,11 +95,9 @@ public interface FmlMarkup
      * Fml tag for <code>macro</code>
      * @since 1.1.1
      */
-    Tag MACRO_TAG = new Tag()
-    {
+    Tag MACRO_TAG = new Tag() {
         /** {@inheritDoc} */
-        public String toString()
-        {
+        public String toString() {
             return "macro";
         }
     };

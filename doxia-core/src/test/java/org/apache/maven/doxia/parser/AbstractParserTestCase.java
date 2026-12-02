@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,13 +16,18 @@ package org.apache.maven.doxia.parser;
  * specific language governing permissions and limitations
  * under the License.
  */
-
-import org.apache.maven.doxia.sink.Sink;
-import org.apache.maven.doxia.sink.impl.SinkAdapter;
-import org.codehaus.plexus.PlexusTestCase;
+package org.apache.maven.doxia.parser;
 
 import java.io.FileReader;
 import java.io.Reader;
+
+import org.apache.maven.doxia.sink.Sink;
+import org.apache.maven.doxia.sink.impl.SinkAdapter;
+import org.codehaus.plexus.testing.PlexusTest;
+import org.junit.jupiter.api.Test;
+
+import static org.codehaus.plexus.testing.PlexusExtension.getBasedir;
+import static org.codehaus.plexus.testing.PlexusExtension.getTestFile;
 
 /**
  * Test the parsing of sample input files
@@ -33,9 +36,8 @@ import java.io.Reader;
  * @author <a href="mailto:evenisse@codehaus.org">Emmanuel Venisse</a>
  * @since 1.0
  */
-public abstract class AbstractParserTestCase
-    extends PlexusTestCase
-{
+@PlexusTest
+public abstract class AbstractParserTestCase {
     /**
      * Parser to use to convert input to sink events
      *
@@ -55,8 +57,7 @@ public abstract class AbstractParserTestCase
      *
      * @return a SinkAdapter if not overridden
      */
-    protected Sink getSink()
-    {
+    protected Sink getSink() {
         return new SinkAdapter();
     }
 
@@ -66,11 +67,10 @@ public abstract class AbstractParserTestCase
      *
      * @throws Exception if any.
      */
-    public void testParser()
-        throws Exception
-    {
-        Reader reader = new FileReader( getTestFile( getBasedir(), getDocument() ) );
+    @Test
+    public void testParser() throws Exception {
+        Reader reader = new FileReader(getTestFile(getBasedir(), getDocument()));
 
-        getParser().parse( reader, getSink() );
+        getParser().parse(reader, getSink());
     }
 }

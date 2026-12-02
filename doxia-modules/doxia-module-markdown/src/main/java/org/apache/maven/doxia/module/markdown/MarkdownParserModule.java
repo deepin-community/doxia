@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.markdown;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,20 +16,21 @@ package org.apache.maven.doxia.module.markdown;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.markdown;
+
+import javax.inject.Named;
+import javax.inject.Singleton;
 
 import org.apache.maven.doxia.parser.module.AbstractParserModule;
-import org.apache.maven.doxia.parser.module.ParserModule;
-import org.codehaus.plexus.component.annotations.Component;
 
 /**
  * {@link org.apache.maven.doxia.parser.module.ParserModule} for Markdown.
  *
  * @since 1.6
  */
-@Component( role = ParserModule.class, hint = "markdown" )
-public class MarkdownParserModule
-    extends AbstractParserModule
-{
+@Singleton
+@Named("markdown")
+public class MarkdownParserModule extends AbstractParserModule {
     /**
      * The extension for Markdown files.
      */
@@ -45,8 +44,7 @@ public class MarkdownParserModule
     /**
      * Build a new instance of {@link MarkdownParserModule}.
      */
-    public MarkdownParserModule()
-    {
-        super( MarkdownParser.ROLE_HINT, MarkdownParser.ROLE_HINT, FILE_EXTENSION, ALTERNATE_FILE_EXTENSION );
+    public MarkdownParserModule() {
+        super("markdown", "markdown", FILE_EXTENSION, ALTERNATE_FILE_EXTENSION);
     }
 }

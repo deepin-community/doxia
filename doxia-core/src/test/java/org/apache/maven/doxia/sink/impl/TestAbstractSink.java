@@ -1,4 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -17,32 +16,30 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class TestAbstractSink
-{
+public class TestAbstractSink {
     @Test
-    public void testUnifiedEOL()
-    {
+    public void testUnifiedEOL() {
         String EOL = AbstractSink.EOL;
         String EOL_MACOS9 = "\r";
         String EOL_UNIX = "\n";
         String EOL_WIN = "\r\n";
 
-        assertEquals( "Hello " + EOL + " world", AbstractSink.unifyEOLs( "Hello " + EOL_MACOS9 + " world" ) );
-        assertEquals( "Hello " + EOL + " world", AbstractSink.unifyEOLs( "Hello " + EOL_UNIX + " world" ) );
-        assertEquals( "Hello " + EOL + " world", AbstractSink.unifyEOLs( "Hello " + EOL_WIN + " world" ) );
+        assertEquals("Hello " + EOL + " world", AbstractSink.unifyEOLs("Hello " + EOL_MACOS9 + " world"));
+        assertEquals("Hello " + EOL + " world", AbstractSink.unifyEOLs("Hello " + EOL_UNIX + " world"));
+        assertEquals("Hello " + EOL + " world", AbstractSink.unifyEOLs("Hello " + EOL_WIN + " world"));
 
-        assertEquals( "Hello world" + EOL, AbstractSink.unifyEOLs( "Hello world" + EOL_MACOS9 ) );
-        assertEquals( "Hello world" + EOL, AbstractSink.unifyEOLs( "Hello world" + EOL_UNIX ) );
-        assertEquals( "Hello world" + EOL, AbstractSink.unifyEOLs( "Hello world" + EOL_WIN ) );
+        assertEquals("Hello world" + EOL, AbstractSink.unifyEOLs("Hello world" + EOL_MACOS9));
+        assertEquals("Hello world" + EOL, AbstractSink.unifyEOLs("Hello world" + EOL_UNIX));
+        assertEquals("Hello world" + EOL, AbstractSink.unifyEOLs("Hello world" + EOL_WIN));
 
-        assertEquals( EOL + "Hello world", AbstractSink.unifyEOLs( EOL_MACOS9 + "Hello world" ) );
-        assertEquals( EOL + "Hello world", AbstractSink.unifyEOLs( EOL_UNIX + "Hello world" ) );
-        assertEquals( EOL + "Hello world", AbstractSink.unifyEOLs( EOL_WIN + "Hello world" ) );
+        assertEquals(EOL + "Hello world", AbstractSink.unifyEOLs(EOL_MACOS9 + "Hello world"));
+        assertEquals(EOL + "Hello world", AbstractSink.unifyEOLs(EOL_UNIX + "Hello world"));
+        assertEquals(EOL + "Hello world", AbstractSink.unifyEOLs(EOL_WIN + "Hello world"));
     }
-
 }

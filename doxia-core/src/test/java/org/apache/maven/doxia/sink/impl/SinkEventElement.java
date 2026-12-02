@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,8 +16,10 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
+import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * A single sink event, used for testing purposes in order to check
@@ -28,8 +28,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
  * @author ltheussl
  * @since 1.1
  */
-public class SinkEventElement
-{
+public class SinkEventElement {
     /** The name of the sink event, ie the sink method name. */
     private final String methodName;
 
@@ -43,12 +42,8 @@ public class SinkEventElement
      * @param arguments The array of arguments to the sink method.
      *      For a no-arg element this may be null or an empty array.
      */
-    public SinkEventElement( String name, Object[] arguments )
-    {
-        if ( name == null )
-        {
-            throw new NullPointerException( "Element name can't be null!" );
-        }
+    public SinkEventElement(String name, Object[] arguments) {
+        Objects.requireNonNull(name, "name cannot be null");
 
         this.methodName = name;
         this.args = arguments;
@@ -59,8 +54,7 @@ public class SinkEventElement
      *
      * @return The name of the sink event.
      */
-    public String getName()
-    {
+    public String getName() {
         return this.methodName;
     }
 
@@ -69,8 +63,7 @@ public class SinkEventElement
      *
      * @return the array of arguments to the sink method.
      */
-    public Object[] getArgs()
-    {
+    public Object[] getArgs() {
         return this.args;
     }
 
@@ -79,8 +72,30 @@ public class SinkEventElement
      * @since 1.1.1
      */
     @Override
-    public String toString()
-    {
-        return ToStringBuilder.reflectionToString( this );
+    public String toString() {
+        StringBuilder builder = new StringBuilder();
+        builder.append(this.getClass().getSimpleName()).append('[');
+        builder.append("methodName: ").append(methodName).append(", ");
+        builder.append("args: ").append(Arrays.deepToString(args));
+        builder.append(']');
+        return builder.toString();
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + Arrays.deepHashCode(args);
+        result = prime * result + Objects.hash(methodName);
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null) return false;
+        if (getClass() != obj.getClass()) return false;
+        SinkEventElement other = (SinkEventElement) obj;
+        return Arrays.deepEquals(args, other.args) && Objects.equals(methodName, other.methodName);
     }
 }

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.fml;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,143 +16,140 @@ package org.apache.maven.doxia.module.fml;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.fml;
+
+import javax.inject.Inject;
 
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileReader;
 import java.io.Reader;
 import java.io.Writer;
-
 import java.util.Iterator;
 import java.util.regex.Pattern;
 
+import org.apache.commons.io.IOUtils;
+import org.apache.maven.doxia.parser.AbstractParser;
 import org.apache.maven.doxia.parser.AbstractParserTest;
-import org.apache.maven.doxia.parser.Parser;
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.impl.SinkEventElement;
 import org.apache.maven.doxia.sink.impl.SinkEventTestingSink;
-import org.apache.maven.doxia.sink.impl.XhtmlBaseSink;
-import org.codehaus.plexus.util.IOUtil;
+import org.apache.maven.doxia.sink.impl.Xhtml5BaseSink;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.codehaus.plexus.testing.PlexusExtension.getBasedir;
+import static org.codehaus.plexus.testing.PlexusExtension.getTestFile;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author <a href="mailto:evenisse@codehaus.org">Emmanuel Venisse</a>
  */
-public class FmlParserTest
-    extends AbstractParserTest
-{
+public class FmlParserTest extends AbstractParserTest {
+    @Inject
     private FmlParser parser;
 
-    @Override
-    protected void setUp()
-        throws Exception
-    {
-        super.setUp();
-
-        parser = (FmlParser) lookup( Parser.class, "fml" );
-
+    @BeforeEach
+    protected void setUp() throws Exception {
         // AbstractXmlParser.CachedFileEntityResolver downloads DTD/XSD files in ${java.io.tmpdir}
         // Be sure to delete them
-        String tmpDir = System.getProperty( "java.io.tmpdir" );
+        String tmpDir = System.getProperty("java.io.tmpdir");
 
-        // Using FileFilter, because is it is much faster then FileUtils.listFiles 
-        File[] tmpFiles = new File( tmpDir ).listFiles( new FileFilter()
-        {
-            Pattern xsdPatterns = Pattern.compile( "(xml|fml\\-.+)\\.xsd" );
-            
+        // Using FileFilter, because is it is much faster then FileUtils.listFiles
+        File[] tmpFiles = new File(tmpDir).listFiles(new FileFilter() {
+            final Pattern xsdPatterns = Pattern.compile("(xml|fml\\-.+)\\.xsd");
+
             @Override
-            public boolean accept( File pathname )
-            {
-                return xsdPatterns.matcher( pathname.getName() ).matches(); 
+            public boolean accept(File pathname) {
+                return xsdPatterns.matcher(pathname.getName()).matches();
             }
-        } );
-        
-        for ( File tmpFile : tmpFiles )
-        {
+        });
+
+        for (File tmpFile : tmpFiles) {
             tmpFile.delete();
         }
     }
 
     /** {@inheritDoc} */
-    protected Parser createParser()
-    {
+    protected AbstractParser createParser() {
         return parser;
     }
 
     /** {@inheritDoc} */
-    protected String outputExtension()
-    {
+    protected String outputExtension() {
         return "fml";
     }
 
     /** @throws Exception */
-    public void testFaqEventsList()
-        throws Exception
-    {
+    @Test
+    public void testFaqEventsList() throws Exception {
         SinkEventTestingSink sink = new SinkEventTestingSink();
 
-        try ( Reader reader = getTestReader( "simpleFaq" ) )
-        {
-            createParser().parse( reader, sink );
+        try (Reader reader = getTestReader("simpleFaq")) {
+            createParser().parse(reader, sink);
         }
 
         Iterator<SinkEventElement> it = sink.getEventList().iterator();
 
-        assertEquals( "comment", ( it.next() ).getName() );
-        assertEquals( "head", ( it.next() ).getName() );
-        assertEquals( "title", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "title_", ( it.next() ).getName() );
-        assertEquals( "head_", ( it.next() ).getName() );
-        assertEquals( "body", ( it.next() ).getName() );
-        assertEquals( "section1", ( it.next() ).getName() );
-        assertEquals( "sectionTitle1", ( it.next() ).getName() );
-        assertEquals( "anchor", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "anchor_", ( it.next() ).getName() );
-        assertEquals( "sectionTitle1_", ( it.next() ).getName() );
-        assertEquals( "paragraph", ( it.next() ).getName() );
-        assertEquals( "inline", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "inline_", ( it.next() ).getName() );
-        assertEquals( "paragraph_", ( it.next() ).getName() );
-        assertEquals( "numberedList", ( it.next() ).getName() );
-        assertEquals( "numberedListItem", ( it.next() ).getName() );
-        assertEquals( "link", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "link_", ( it.next() ).getName() );
-        assertEquals( "numberedListItem_", ( it.next() ).getName() );
-        assertEquals( "numberedList_", ( it.next() ).getName() );
-        assertEquals( "section1_", ( it.next() ).getName() );
-        assertEquals( "section1", ( it.next() ).getName() );
-        assertEquals( "sectionTitle1", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "sectionTitle1_", ( it.next() ).getName() );
-        assertEquals( "definitionList", ( it.next() ).getName() );
-        assertEquals( "definedTerm", ( it.next() ).getName() );
-        assertEquals( "anchor", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "anchor_", ( it.next() ).getName() );
-        assertEquals( "definedTerm_", ( it.next() ).getName() );
-        assertEquals( "definition", ( it.next() ).getName() );
-        assertEquals( "paragraph", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "paragraph_", ( it.next() ).getName() );
-        assertEquals( "paragraph", ( it.next() ).getName() );
-        assertEquals( "link", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "link_", ( it.next() ).getName() );
-        assertEquals( "paragraph_", ( it.next() ).getName() );
-        assertEquals( "definition_", ( it.next() ).getName() );
-        assertEquals( "definitionList_", ( it.next() ).getName() );
-        assertEquals( "section1_", ( it.next() ).getName() );
-        assertEquals( "body_", ( it.next() ).getName() );
-        assertFalse( it.hasNext() );
+        assertEquals("comment", (it.next()).getName());
+        assertEquals("head", (it.next()).getName());
+        assertEquals("title", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("title_", (it.next()).getName());
+        assertEquals("head_", (it.next()).getName());
+        assertEquals("body", (it.next()).getName());
+        assertEquals("section1", (it.next()).getName());
+        assertEquals("anchor", (it.next()).getName());
+        assertEquals("anchor_", (it.next()).getName());
+        assertEquals("sectionTitle1", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("sectionTitle1_", (it.next()).getName());
+        assertEquals("paragraph", (it.next()).getName());
+        assertEquals("inline", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("inline_", (it.next()).getName());
+        assertEquals("paragraph_", (it.next()).getName());
+        assertEquals("numberedList", (it.next()).getName());
+        assertEquals("numberedListItem", (it.next()).getName());
+        assertEquals("link", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("link_", (it.next()).getName());
+        assertEquals("numberedListItem_", (it.next()).getName());
+        assertEquals("numberedList_", (it.next()).getName());
+        assertEquals("section1_", (it.next()).getName());
+        assertEquals("section1", (it.next()).getName());
+        assertEquals("anchor", (it.next()).getName());
+        assertEquals("anchor_", (it.next()).getName());
+        assertEquals("sectionTitle1", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("sectionTitle1_", (it.next()).getName());
+        assertEquals("definitionList", (it.next()).getName());
+        assertEquals("anchor", (it.next()).getName());
+        assertEquals("anchor_", (it.next()).getName());
+        assertEquals("definedTerm", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("definedTerm_", (it.next()).getName());
+        assertEquals("definition", (it.next()).getName());
+        assertEquals("paragraph", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("paragraph_", (it.next()).getName());
+        assertEquals("paragraph", (it.next()).getName());
+        assertEquals("link", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("link_", (it.next()).getName());
+        assertEquals("paragraph_", (it.next()).getName());
+        assertEquals("definition_", (it.next()).getName());
+        assertEquals("definitionList_", (it.next()).getName());
+        assertEquals("section1_", (it.next()).getName());
+        assertEquals("body_", (it.next()).getName());
+        assertFalse(it.hasNext());
     }
 
     /** @throws Exception */
-    public void testEntities()
-        throws Exception
-    {
+    @Test
+    public void testEntities() throws Exception {
         final String text = "<!DOCTYPE test [<!ENTITY Alpha \"&#913;\">]>"
                 + "<faqs title=\"&amp;&Alpha;\"><part id=\"General\"><title>&lt;&Alpha;</title>"
                 + "<faq id=\"id\"><question>&gt;&Alpha;</question>"
@@ -163,124 +158,181 @@ public class FmlParserTest
 
         SinkEventTestingSink sink = new SinkEventTestingSink();
 
-        parser.setValidate( false );
-        parser.parse( text, sink );
+        parser.setValidate(false);
+        parser.parse(text, sink);
 
         Iterator<SinkEventElement> it = sink.getEventList().iterator();
 
-        assertEquals( "head", ( it.next() ).getName() );
-        assertEquals( "title", ( it.next() ).getName() );
+        assertEquals("head", (it.next()).getName());
+        assertEquals("title", (it.next()).getName());
 
         // head title TODO: should be two events
-        assertTextEvent( it.next(), "&&#913;" );
+        assertTextEvent(it.next(), "&&#913;");
 
-        assertEquals( "title_", ( it.next() ).getName() );
-        assertEquals( "head_", ( it.next() ).getName() );
-        assertEquals( "body", ( it.next() ).getName() );
-        assertEquals( "section1", ( it.next() ).getName() );
-        assertEquals( "sectionTitle1", ( it.next() ).getName() );
-        assertEquals( "anchor", ( it.next() ).getName() );
+        assertEquals("title_", (it.next()).getName());
+        assertEquals("head_", (it.next()).getName());
+        assertEquals("body", (it.next()).getName());
+        assertEquals("section1", (it.next()).getName());
+        assertEquals("anchor", (it.next()).getName());
+        assertEquals("anchor_", (it.next()).getName());
+        assertEquals("sectionTitle1", (it.next()).getName());
 
         // faq title TODO: should be two events
-        assertTextEvent( it.next(), "&&#913;" );
+        assertTextEvent(it.next(), "&&#913;");
 
-        assertEquals( "anchor_", ( it.next() ).getName() );
-        assertEquals( "sectionTitle1_", ( it.next() ).getName() );
-        assertEquals( "paragraph", ( it.next() ).getName() );
-        assertEquals( "inline", ( it.next() ).getName() );
+        assertEquals("sectionTitle1_", (it.next()).getName());
+        assertEquals("paragraph", (it.next()).getName());
+        assertEquals("inline", (it.next()).getName());
 
         // part title in TOC
-        assertTextEvent( it.next(), "<" );
-        assertTextEvent( it.next(), "\u0391" );
+        assertTextEvent(it.next(), "<");
+        assertTextEvent(it.next(), "\u0391");
 
-        assertEquals( "inline_", ( it.next() ).getName() );
-        assertEquals( "paragraph_", ( it.next() ).getName() );
-        assertEquals( "numberedList", ( it.next() ).getName() );
-        assertEquals( "numberedListItem", ( it.next() ).getName() );
-        assertEquals( "link", ( it.next() ).getName() );
+        assertEquals("inline_", (it.next()).getName());
+        assertEquals("paragraph_", (it.next()).getName());
+        assertEquals("numberedList", (it.next()).getName());
+        assertEquals("numberedListItem", (it.next()).getName());
+        assertEquals("link", (it.next()).getName());
 
         // question in TOC
-        assertTextEvent( it.next(), ">" );
-        assertTextEvent( it.next(), "\u0391" );
+        assertTextEvent(it.next(), ">");
+        assertTextEvent(it.next(), "\u0391");
 
-        assertEquals( "link_", ( it.next() ).getName() );
-        assertEquals( "numberedListItem_", ( it.next() ).getName() );
-        assertEquals( "numberedList_", ( it.next() ).getName() );
-        assertEquals( "section1_", ( it.next() ).getName() );
-        assertEquals( "section1", ( it.next() ).getName() );
-        assertEquals( "sectionTitle1", ( it.next() ).getName() );
+        assertEquals("link_", (it.next()).getName());
+        assertEquals("numberedListItem_", (it.next()).getName());
+        assertEquals("numberedList_", (it.next()).getName());
+        assertEquals("section1_", (it.next()).getName());
+        assertEquals("section1", (it.next()).getName());
+        assertEquals("anchor", (it.next()).getName());
+        assertEquals("anchor_", (it.next()).getName());
+        assertEquals("sectionTitle1", (it.next()).getName());
 
         // part title
-        assertTextEvent( it.next(), "<" );
-        assertTextEvent( it.next(), "\u0391" );
+        assertTextEvent(it.next(), "<");
+        assertTextEvent(it.next(), "\u0391");
 
-        assertEquals( "sectionTitle1_", ( it.next() ).getName() );
-        assertEquals( "definitionList", ( it.next() ).getName() );
-        assertEquals( "definedTerm", ( it.next() ).getName() );
-        assertEquals( "anchor", ( it.next() ).getName() );
+        assertEquals("sectionTitle1_", (it.next()).getName());
+        assertEquals("definitionList", (it.next()).getName());
+        assertEquals("anchor", (it.next()).getName());
+        assertEquals("anchor_", (it.next()).getName());
+        assertEquals("definedTerm", (it.next()).getName());
 
         // question
-        assertTextEvent( it.next(), ">" );
-        assertTextEvent( it.next(), "\u0391" );
+        assertTextEvent(it.next(), ">");
+        assertTextEvent(it.next(), "\u0391");
 
-        assertEquals( "anchor_", ( it.next() ).getName() );
-        assertEquals( "definedTerm_", ( it.next() ).getName() );
-        assertEquals( "definition", ( it.next() ).getName() );
-        assertEquals( "paragraph", ( it.next() ).getName() );
+        assertEquals("definedTerm_", (it.next()).getName());
+        assertEquals("definition", (it.next()).getName());
+        assertEquals("paragraph", (it.next()).getName());
 
         // answer
-        assertEquals( "inline", ( it.next() ).getName() );
-        assertTextEvent( it.next(), "<" );
-        assertTextEvent( it.next(), "img" );
-        assertTextEvent( it.next(), ">" );
-        assertEquals( "inline_", ( it.next() ).getName() );
-        assertTextEvent( it.next(), "\"" );
-        assertTextEvent( it.next(), "\u0391" );
+        assertEquals("inline", (it.next()).getName());
+        assertTextEvent(it.next(), "<");
+        assertTextEvent(it.next(), "img");
+        assertTextEvent(it.next(), ">");
+        assertEquals("inline_", (it.next()).getName());
+        assertTextEvent(it.next(), "\"");
+        assertTextEvent(it.next(), "\u0391");
 
-        assertEquals( "paragraph_", ( it.next() ).getName() );
-        assertEquals( "paragraph", ( it.next() ).getName() );
-        assertEquals( "link", ( it.next() ).getName() );
-        assertEquals( "text", ( it.next() ).getName() );
-        assertEquals( "link_", ( it.next() ).getName() );
-        assertEquals( "paragraph_", ( it.next() ).getName() );
-        assertEquals( "definition_", ( it.next() ).getName() );
-        assertEquals( "definitionList_", ( it.next() ).getName() );
-        assertEquals( "section1_", ( it.next() ).getName() );
-        assertEquals( "body_", ( it.next() ).getName() );
+        assertEquals("paragraph_", (it.next()).getName());
+        assertEquals("paragraph", (it.next()).getName());
+        assertEquals("link", (it.next()).getName());
+        assertEquals("text", (it.next()).getName());
+        assertEquals("link_", (it.next()).getName());
+        assertEquals("paragraph_", (it.next()).getName());
+        assertEquals("definition_", (it.next()).getName());
+        assertEquals("definitionList_", (it.next()).getName());
+        assertEquals("section1_", (it.next()).getName());
+        assertEquals("body_", (it.next()).getName());
 
-        assertFalse( it.hasNext() );
+        assertFalse(it.hasNext());
     }
 
     /**
      * @throws Exception if any
      * @since 1.1.1
      */
-    public void testFaqMacro()
-        throws Exception
-    {
-        try ( Writer output = getTestWriter( "macro" );
-              Reader reader = getTestReader( "macro" ) )
-        {
-            Sink sink = new XhtmlBaseSink( output );
-            createParser().parse( reader, sink );
+    @Test
+    public void testFaqMacro() throws Exception {
+        try (Writer output = getTestWriter("macro");
+                Reader reader = getTestReader("macro")) {
+            Sink sink = new Xhtml5BaseSink(output);
+            createParser().parse(reader, sink);
             sink.close();
         }
 
-        File f = getTestFile( getBasedir(), outputBaseDir() + getOutputDir() + "macro.fml" );
-        assertTrue( "The file " + f.getAbsolutePath() + " was not created", f.exists() );
+        File f = getTestFile(getBasedir(), outputBaseDir() + getOutputDir() + "macro.fml");
+        assertTrue(f.exists(), "The file " + f.getAbsolutePath() + " was not created");
 
         String content;
-        try ( Reader reader = new FileReader( f ) )
-        {
-            content = IOUtil.toString( reader );
+        try (Reader reader = new FileReader(f)) {
+            content = IOUtils.toString(reader);
         }
 
-        assertTrue( content.contains( "<a name=\"macro-definition\">Macro Question</a>" ) );
+        assertTrue(content.contains("<a id=\"macro-definition\"></a>" + EOL + "<dt>Macro Question</dt>"));
     }
 
-    private void assertTextEvent( SinkEventElement textEvt, String string )
-    {
-        assertEquals( "text", textEvt.getName() );
-        assertEquals( string, textEvt.getArgs()[0] );
+    @Override
+    protected void assertEventPrefix(Iterator<SinkEventElement> eventIterator) {
+        assertSinkStartsWith(
+                eventIterator,
+                "head",
+                "title",
+                "text",
+                "title_",
+                "head_",
+                "body",
+                "section1",
+                "anchor",
+                "anchor_",
+                "sectionTitle1",
+                "text",
+                "sectionTitle1_",
+                "numberedList",
+                "numberedListItem",
+                "link",
+                "link_",
+                "numberedListItem_",
+                "numberedList_",
+                "section1_",
+                "definitionList",
+                "anchor",
+                "anchor_",
+                "definedTerm",
+                "definedTerm_",
+                "definition");
+    }
+
+    @Override
+    protected void assertEventSuffix(Iterator<SinkEventElement> eventIterator) {
+        assertSinkEquals(
+                eventIterator,
+                "paragraph",
+                "link",
+                "text",
+                "link_",
+                "paragraph_",
+                "definition_",
+                "definitionList_",
+                "body_");
+    }
+
+    @Override
+    protected String getVerbatimSource() {
+        return "<faqs title=\"title\"><part id=\"general\"><faq id=\"first\"><question></question><answer>"
+                + "<pre>&lt;&gt;{}=#*</pre>"
+                + "</answer></faq></part></faqs>";
+    }
+
+    @Override
+    protected String getVerbatimCodeSource() {
+        return "<faqs title=\"title\"><part id=\"general\"><faq id=\"first\"><question></question><answer>"
+                + "<source>&lt;&gt;{}=#*</source>"
+                + "</answer></faq></part></faqs>";
+    }
+
+    private void assertTextEvent(SinkEventElement textEvt, String string) {
+        assertEquals("text", textEvt.getName());
+        assertEquals(string, textEvt.getArgs()[0]);
     }
 }

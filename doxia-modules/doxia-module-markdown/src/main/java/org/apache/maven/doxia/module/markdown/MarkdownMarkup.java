@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.markdown;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,17 +16,16 @@ package org.apache.maven.doxia.module.markdown;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.markdown;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.doxia.markup.TextMarkup;
-import org.codehaus.plexus.util.StringUtils;
 
 /**
  * This interface defines all markups and syntaxes used by the <b>Markdown</b> format.
  */
-@SuppressWarnings( "checkstyle:interfaceistype" )
-public interface MarkdownMarkup
-    extends TextMarkup
-{
+@SuppressWarnings("checkstyle:interfaceistype")
+public interface MarkdownMarkup extends TextMarkup {
     // ----------------------------------------------------------------------
     // Markup separators
     // ----------------------------------------------------------------------
@@ -39,24 +36,10 @@ public interface MarkdownMarkup
     String COMMENT_START = "<!-- ";
     String COMMENT_END = " -->";
 
-    /** numbering decimal markup char: '1' */
-    char NUMBERING = '1';
+    String BLANK_LINE = EOL + EOL;
 
-    /** numbering lower alpha markup char: 'a' */
-    char NUMBERING_LOWER_ALPHA_CHAR = 'a';
-
-    /** numbering lower roman markup char: 'i' */
-    char NUMBERING_LOWER_ROMAN_CHAR = 'i';
-
-    /** numbering upper alpha markup char: 'A' */
-    char NUMBERING_UPPER_ALPHA_CHAR = 'A';
-
-    /** numbering upper roman markup char: 'I' */
-    char NUMBERING_UPPER_ROMAN_CHAR = 'I';
-
-    /** page break markup char: '\f' */
-    char PAGE_BREAK = '\f';
-
+    /** indentation e.g. for paragraphs inside lists */
+    String INDENT = StringUtils.repeat(String.valueOf(SPACE), 4);
     // ----------------------------------------------------------------------
     // Markup syntax
     // ----------------------------------------------------------------------
@@ -64,8 +47,8 @@ public interface MarkdownMarkup
     /** Syntax for the anchor end: "\"&gt;&lt;/a&gt;" */
     String ANCHOR_END_MARKUP = "\"></a>";
 
-    /** Syntax for the anchor start: "&lt;a name=\"" */
-    String ANCHOR_START_MARKUP = "<a name=\"";
+    /** Syntax for the anchor start: "&lt;a id=\"" */
+    String ANCHOR_START_MARKUP = "<a id=\"";
 
     /** Syntax for the bold style end: "**" */
     String BOLD_END_MARKUP = "**";
@@ -74,10 +57,10 @@ public interface MarkdownMarkup
     String BOLD_START_MARKUP = "**";
 
     /** Syntax for the header start: "---" */
-    String METADATA_MARKUP = StringUtils.repeat( String.valueOf( MINUS ), 3 );
+    String METADATA_MARKUP = StringUtils.repeat(String.valueOf(MINUS), 3);
 
-    /** Syntax for the horizontal rule: "========" */
-    String HORIZONTAL_RULE_MARKUP = StringUtils.repeat( String.valueOf( EQUAL ), 8 );
+    /** Syntax for the horizontal rule: "***" */
+    String HORIZONTAL_RULE_MARKUP = "***";
 
     /** Syntax for the italic style end: "_" */
     String ITALIC_END_MARKUP = "_";
@@ -94,8 +77,11 @@ public interface MarkdownMarkup
     /** Syntax for the link start: "](" */
     String LINK_START_2_MARKUP = "](";
 
-    /** Syntax for the list start: "-" */
-    String LIST_START_MARKUP = "-";
+    /** Syntax for the ordered list item: '1. ' */
+    String LIST_ORDERED_ITEM_START_MARKUP = "1. ";
+
+    /** Syntax for the unordered list item: "- " */
+    String LIST_UNORDERED_ITEM_START_MARKUP = "- ";
 
     /** Syntax for the mono-spaced style end: "`" */
     String MONOSPACED_END_MARKUP = "`";
@@ -103,33 +89,34 @@ public interface MarkdownMarkup
     /** Syntax for the mono-spaced style start: "`" */
     String MONOSPACED_START_MARKUP = "`";
 
-    /** Syntax for the non boxed verbatim start: "```" */
-    String NON_BOXED_VERBATIM_START_MARKUP = "```";
+    /** Syntax for the verbatim start: "```" */
+    String VERBATIM_START_MARKUP = "```";
 
-    /** Syntax for the non breaking space: "\ " */
-    String NON_BREAKING_SPACE_MARKUP = String.valueOf( BACKSLASH ) + SPACE;
+    /** Syntax for the verbatim end: "```" */
+    String VERBATIM_END_MARKUP = "```";
 
-    /** Syntax for the page break: "\f" */
-    String PAGE_BREAK_MARKUP = String.valueOf( PAGE_BREAK );
+    /** Syntax for the blockquote start: "&gt; " */
+    String BLOCKQUOTE_START_MARKUP = "> ";
+
+    /** Syntax for the non breaking space: entity from HTML */
+    String NON_BREAKING_SPACE_MARKUP = "&nbsp;";
 
     /** Syntax for the section title start: "#" */
     String SECTION_TITLE_START_MARKUP = "#";
 
+    /* Table markup according to https://github.github.com/gfm/#tables-extension- */
     /** Syntax for the table cell start: "|" */
-    String TABLE_CELL_SEPARATOR_MARKUP = String.valueOf( PIPE );
+    String TABLE_CELL_SEPARATOR_MARKUP = String.valueOf(PIPE);
 
-    /** Syntax for the table column, centered style: "---|" */
-    String TABLE_COL_DEFAULT_ALIGNED_MARKUP = StringUtils.repeat( String.valueOf( MINUS ), 3 ) + PIPE;
+    /** Syntax for the table column, left alignment (default): "---" */
+    String TABLE_COL_LEFT_ALIGNED_MARKUP = StringUtils.repeat(String.valueOf(MINUS), 3);
 
-    /** Syntax for the table column, left style: "---+" */
-    String TABLE_COL_LEFT_ALIGNED_MARKUP = StringUtils.repeat( String.valueOf( MINUS ), 3 ) + PLUS;
+    /** Syntax for the table column, right alignment: "---:" */
+    String TABLE_COL_RIGHT_ALIGNED_MARKUP = StringUtils.repeat(String.valueOf(MINUS), 3) + COLON;
 
-    /** Syntax for the table column, right style: "---:" */
-    String TABLE_COL_RIGHT_ALIGNED_MARKUP = StringUtils.repeat( String.valueOf( MINUS ), 3 ) + COLON;
+    /** Syntax for the table column, center alignment: ":---:" */
+    String TABLE_COL_CENTER_ALIGNED_MARKUP = COLON + StringUtils.repeat(String.valueOf(MINUS), 3) + COLON;
 
-    /** Syntax for the table row end: "|" */
-    String TABLE_ROW_SEPARATOR_MARKUP = String.valueOf( PIPE );
-
-    /** Syntax for the non boxed verbatim end: "```" */
-    String NON_BOXED_VERBATIM_END_MARKUP = "```";
+    /** Syntax for the table row prefix (the other separators in the same row are regular {@link #TABLE_CELL_SEPARATOR_MARKUP} characters) */
+    String TABLE_ROW_PREFIX = String.valueOf(PIPE);
 }

@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.fml;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,14 +16,18 @@ package org.apache.maven.doxia.module.fml;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.fml;
 
 import java.io.File;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.doxia.markup.XmlMarkup;
 import org.apache.maven.doxia.xsd.AbstractXmlValidatorTest;
-import org.codehaus.plexus.util.StringUtils;
+import org.junit.jupiter.api.Test;
+
+import static org.codehaus.plexus.testing.PlexusExtension.getBasedir;
 
 /**
  * Test FML files with namespace.
@@ -33,44 +35,37 @@ import org.codehaus.plexus.util.StringUtils;
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton</a>
  * @since 1.0
  */
-public class FmlValidatorTest
-    extends AbstractXmlValidatorTest
-{
+public class FmlValidatorTest extends AbstractXmlValidatorTest {
     /** The xsd to use */
-    private static final File FML_XSD = new File( getBasedir(), "/src/main/resources/fml-1.0.1.xsd" );
+    private static final File FML_XSD = new File(getBasedir(), "/src/main/resources/fml-1.0.1.xsd");
 
     /** {@inheritDoc} */
-    protected String[] getIncludes()
-    {
-        return new String[] { "**/*.fml" };
+    protected String[] getIncludes() {
+        return new String[] {"**/*.fml"};
     }
 
     /** {@inheritDoc} */
-    protected String addNamespaces( String content )
-    {
-        Pattern pattern = Pattern.compile( ".*<([A-Za-z][A-Za-z0-9:_.-]*)([^>]*)>.*" );
-        Matcher matcher = pattern.matcher( content );
-        if ( matcher.find() )
-        {
-            String root = matcher.group( 1 );
-            String value = matcher.group( 2 );
+    protected String addNamespaces(String content) {
+        Pattern pattern = Pattern.compile(".*<([A-Za-z][A-Za-z0-9:_.-]*)([^>]*)>.*");
+        Matcher matcher = pattern.matcher(content);
+        if (matcher.find()) {
+            String root = matcher.group(1);
+            String value = matcher.group(2);
 
-            if ( !value.contains( FML_XSD.getName() ) )
-            {
-                String faqs =
-                    "<" + root + " xmlns=\"" + FmlMarkup.FML_NAMESPACE + "\""
+            if (!value.contains(FML_XSD.getName())) {
+                String faqs = "<" + root + " xmlns=\"" + FmlMarkup.FML_NAMESPACE + "\""
                         + "  xmlns:xsi=\"" + XmlMarkup.XML_NAMESPACE + "\""
                         + "  xsi:schemaLocation=\"" + FmlMarkup.FML_NAMESPACE + " " + FML_XSD.toURI() + "\" ";
 
-                return StringUtils.replace( content, "<" + root, faqs );
+                return StringUtils.replace(content, "<" + root, faqs);
             }
         }
 
         return content;
     }
 
-    public void testValidateFiles()
-    {
+    @Test
+    public void testValidateFiles() {
         // TODO: super.testValidateFiles() only validates files from doxia-test-docs, what's the point?
     }
 }

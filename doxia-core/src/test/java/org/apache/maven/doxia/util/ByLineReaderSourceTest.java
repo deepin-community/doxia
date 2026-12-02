@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.util;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,14 +16,14 @@ package org.apache.maven.doxia.util;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.util;
 
 import java.io.StringReader;
 
 import org.apache.maven.doxia.parser.ParseException;
+import org.junit.jupiter.api.Test;
 
-import org.junit.Test;
-
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit test for {@link org.apache.maven.doxia.util.ByLineReaderSource}.
@@ -33,35 +31,30 @@ import static org.junit.Assert.*;
  * @author Juan F. Codagnone
  * @since Nov 1, 2005
  */
-public class ByLineReaderSourceTest
-{
+public class ByLineReaderSourceTest {
 
     /**
      * @throws ParseException on error
      */
     @Test
-    public final void testUse() throws ParseException
-    {
-        ByLineReaderSource r = new ByLineReaderSource( new StringReader( "1 \n2\n3" ) );
-        assertEquals( -1, r.getLineNumber() );
-        assertEquals( "", r.getName() );
+    public final void testUse() throws ParseException {
+        ByLineReaderSource r = new ByLineReaderSource(new StringReader("1 \n2\n3"));
+        assertEquals(-1, r.getLineNumber());
+        assertEquals("", r.getName());
 
-        assertEquals( "1 ", r.getNextLine() );
-        assertEquals( "2", r.getNextLine() );
+        assertEquals("1 ", r.getNextLine());
+        assertEquals("2", r.getNextLine());
         r.ungetLine();
-        assertEquals( "2", r.getNextLine() );
+        assertEquals("2", r.getNextLine());
         r.ungetLine();
-        try
-        {
+        try {
             r.ungetLine();
             fail();
-        }
-        catch ( IllegalStateException e )
-        {
+        } catch (IllegalStateException e) {
             // ok;
         }
-        assertEquals( "2", r.getNextLine() );
-        assertEquals( "3", r.getNextLine() );
-        assertNull( r.getNextLine() );
+        assertEquals("2", r.getNextLine());
+        assertEquals("3", r.getNextLine());
+        assertNull(r.getNextLine());
     }
 }

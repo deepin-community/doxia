@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.xdoc;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,19 +16,19 @@ package org.apache.maven.doxia.module.xdoc;
  * specific language governing permissions and limitations
  * under the License.
  */
-
-import java.io.Writer;
+package org.apache.maven.doxia.module.xdoc;
 
 import javax.swing.text.MutableAttributeSet;
 import javax.swing.text.html.HTML.Attribute;
 
+import java.io.Writer;
+
+import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
 import org.apache.maven.doxia.sink.impl.SinkUtils;
-import org.apache.maven.doxia.sink.impl.XhtmlBaseSink;
+import org.apache.maven.doxia.sink.impl.Xhtml5BaseSink;
 import org.apache.maven.doxia.util.HtmlTools;
-
-import org.codehaus.plexus.util.StringUtils;
 
 /**
  * <a href="https://maven.apache.org/doxia/references/xdoc-format.html">Xdoc</a> Sink implementation.
@@ -41,16 +39,10 @@ import org.codehaus.plexus.util.StringUtils;
  * @author <a href="mailto:james@jamestaylor.org">James Taylor</a>
  * @since 1.0
  */
-public class XdocSink
-    extends XhtmlBaseSink
-    implements XdocMarkup
-{
+public class XdocSink extends Xhtml5BaseSink implements XdocMarkup {
     // ----------------------------------------------------------------------
     // Instance fields
     // ----------------------------------------------------------------------
-
-    /** An indication on if we're inside a box (verbatim). */
-    private boolean boxedFlag;
 
     private String encoding;
 
@@ -66,9 +58,8 @@ public class XdocSink
      * @param writer not null writer to write the result. <b>Should</b> be an UTF-8 Writer.
      * You could use <code>newXmlWriter</code> methods from {@link org.codehaus.plexus.util.WriterFactory}.
      */
-    protected XdocSink( Writer writer )
-    {
-        super( writer );
+    protected XdocSink(Writer writer) {
+        super(writer);
     }
 
     /**
@@ -79,9 +70,8 @@ public class XdocSink
      * if not <code>null</code>.
      * @since 1.1
      */
-    protected XdocSink( Writer writer, String encoding )
-    {
-        this( writer );
+    protected XdocSink(Writer writer, String encoding) {
+        this(writer);
         this.encoding = encoding;
     }
 
@@ -96,9 +86,8 @@ public class XdocSink
      * in addition, the empty string may be specified.
      * @since 1.1
      */
-    protected XdocSink( Writer writer, String encoding, String languageId )
-    {
-        this( writer, encoding );
+    protected XdocSink(Writer writer, String encoding, String languageId) {
+        this(writer, encoding);
 
         this.languageId = languageId;
     }
@@ -110,21 +99,8 @@ public class XdocSink
     /**
      * {@inheritDoc}
      */
-    protected void init()
-    {
+    protected void init() {
         super.init();
-
-        boxedFlag = false;
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @see #head(org.apache.maven.doxia.sink.SinkEventAttributes)
-     */
-    public void head()
-    {
-        head( null );
     }
 
     /**
@@ -132,38 +108,34 @@ public class XdocSink
      * @see XdocMarkup#DOCUMENT_TAG
      * @see XdocMarkup#PROPERTIES_TAG
      */
-    public void head( SinkEventAttributes attributes )
-    {
+    public void head(SinkEventAttributes attributes) {
         init();
 
-        setHeadFlag( true );
+        setHeadFlag(true);
 
-        write( "<?xml version=\"1.0\"" );
-        if ( encoding != null )
-        {
-            write( " encoding=\"" + encoding + "\"" );
+        write("<?xml version=\"1.0\"");
+        if (encoding != null) {
+            write(" encoding=\"" + encoding + "\"");
         }
-        write( "?>" );
+        write("?>");
 
         MutableAttributeSet atts = new SinkEventAttributeSet();
-        atts.addAttribute( "xmlns", XDOC_NAMESPACE );
-        atts.addAttribute( "xmlns:xsi", XML_NAMESPACE );
-        atts.addAttribute( "xsi:schemaLocation", XDOC_NAMESPACE + " " + XDOC_SYSTEM_ID );
+        atts.addAttribute("xmlns", XDOC_NAMESPACE);
+        atts.addAttribute("xmlns:xsi", XML_NAMESPACE);
+        atts.addAttribute("xsi:schemaLocation", XDOC_NAMESPACE + " " + XDOC_SYSTEM_ID);
 
-        if ( languageId != null )
-        {
-            atts.addAttribute( Attribute.LANG.toString(), languageId );
-            atts.addAttribute( "xml:lang", languageId );
+        if (languageId != null) {
+            atts.addAttribute(Attribute.LANG.toString(), languageId);
+            atts.addAttribute("xml:lang", languageId);
         }
 
-        if ( attributes != null )
-        {
-            atts.addAttributes( attributes );
+        if (attributes != null) {
+            atts.addAttributes(attributes);
         }
 
-        writeStartTag( DOCUMENT_TAG, atts );
+        writeStartTag(DOCUMENT_TAG, atts);
 
-        writeStartTag( PROPERTIES_TAG );
+        writeStartTag(PROPERTIES_TAG);
     }
 
     /**
@@ -172,11 +144,10 @@ public class XdocSink
      * @see XdocMarkup#DOCUMENT_TAG
      * @see XdocMarkup#PROPERTIES_TAG
      */
-    public void head_()
-    {
-        setHeadFlag( false );
+    public void head_() {
+        setHeadFlag(false);
 
-        writeEndTag( PROPERTIES_TAG );
+        writeEndTag(PROPERTIES_TAG);
     }
 
     /**
@@ -184,9 +155,9 @@ public class XdocSink
      *
      * @see javax.swing.text.html.HTML.Tag#TITLE
      */
-    public void title()
-    {
-        writeStartTag( TITLE );
+    @Override
+    public void title(SinkEventAttributes attributes) {
+        writeStartTag(TITLE);
     }
 
     /**
@@ -194,11 +165,10 @@ public class XdocSink
      *
      * @see javax.swing.text.html.HTML.Tag#TITLE
      */
-    public void title_()
-    {
-        content( getTextBuffer().toString() );
+    public void title_() {
+        content(getTextBuffer().toString());
 
-        writeEndTag( TITLE );
+        writeEndTag(TITLE);
 
         resetTextBuffer();
     }
@@ -208,17 +178,15 @@ public class XdocSink
      *
      * @see XdocMarkup#AUTHOR_TAG
      */
-    public void author_()
-    {
-        if ( getTextBuffer().length() > 0 )
-        {
-            writeStartTag( AUTHOR_TAG );
-            String text = HtmlTools.escapeHTML( getTextBuffer().toString() );
+    public void author_() {
+        if (getTextBuffer().length() > 0) {
+            writeStartTag(AUTHOR_TAG);
+            String text = HtmlTools.escapeHTML(getTextBuffer().toString());
             // hack: un-escape numerical entities that have been escaped above
             // note that numerical entities should really be written as one unicode character in the first place
-            text = StringUtils.replace( text, "&amp;#", "&#" );
-            write( text );
-            writeEndTag( AUTHOR_TAG );
+            text = StringUtils.replace(text, "&amp;#", "&#");
+            write(text);
+            writeEndTag(AUTHOR_TAG);
             resetTextBuffer();
         }
     }
@@ -228,34 +196,21 @@ public class XdocSink
      *
      * @see XdocMarkup#DATE_TAG
      */
-    public void date_()
-    {
-        if ( getTextBuffer().length() > 0 )
-        {
-            writeStartTag( DATE_TAG );
-            content( getTextBuffer().toString() );
-            writeEndTag( DATE_TAG );
+    public void date_() {
+        if (getTextBuffer().length() > 0) {
+            writeStartTag(DATE_TAG);
+            content(getTextBuffer().toString());
+            writeEndTag(DATE_TAG);
             resetTextBuffer();
         }
     }
 
     /**
      * {@inheritDoc}
-     *
-     * @see #body(org.apache.maven.doxia.sink.SinkEventAttributes)
-     */
-    public void body()
-    {
-       body( null );
-    }
-
-    /**
-     * {@inheritDoc}
      * @see javax.swing.text.html.HTML.Tag#BODY
      */
-    public void body( SinkEventAttributes attributes )
-    {
-        writeStartTag( BODY, attributes );
+    public void body(SinkEventAttributes attributes) {
+        writeStartTag(BODY, attributes);
     }
 
     /**
@@ -264,11 +219,10 @@ public class XdocSink
      * @see javax.swing.text.html.HTML.Tag#BODY
      * @see XdocMarkup#DOCUMENT_TAG
      */
-    public void body_()
-    {
-        writeEndTag( BODY );
+    public void body_() {
+        writeEndTag(BODY);
 
-        writeEndTag( DOCUMENT_TAG );
+        writeEndTag(DOCUMENT_TAG);
 
         flush();
 
@@ -286,21 +240,25 @@ public class XdocSink
      * @see XdocMarkup#SECTION_TAG
      * @see XdocMarkup#SUBSECTION_TAG
      */
-    protected void onSection( int depth, SinkEventAttributes attributes )
-    {
-        if ( depth == SECTION_LEVEL_1 )
-        {
-            write( LESS_THAN + SECTION_TAG.toString()
+    protected void onSection(int depth, SinkEventAttributes attributes) {
+        if (depth == SECTION_LEVEL_1) {
+            write(LESS_THAN
+                    + SECTION_TAG.toString()
                     + SinkUtils.getAttributeString(
-                        SinkUtils.filterAttributes( attributes, SinkUtils.SINK_BASE_ATTRIBUTES ) )
-                    + SPACE + Attribute.NAME + EQUAL + QUOTE );
-        }
-        else if ( depth == SECTION_LEVEL_2 )
-        {
-            write( LESS_THAN + SUBSECTION_TAG.toString()
+                            SinkUtils.filterAttributes(attributes, SinkUtils.SINK_BASE_ATTRIBUTES))
+                    + SPACE
+                    + Attribute.NAME
+                    + EQUAL
+                    + QUOTE);
+        } else if (depth == SECTION_LEVEL_2) {
+            write(LESS_THAN
+                    + SUBSECTION_TAG.toString()
                     + SinkUtils.getAttributeString(
-                        SinkUtils.filterAttributes( attributes, SinkUtils.SINK_BASE_ATTRIBUTES  ) )
-                    + SPACE + Attribute.NAME + EQUAL + QUOTE );
+                            SinkUtils.filterAttributes(attributes, SinkUtils.SINK_BASE_ATTRIBUTES))
+                    + SPACE
+                    + Attribute.NAME
+                    + EQUAL
+                    + QUOTE);
         }
     }
 
@@ -311,15 +269,11 @@ public class XdocSink
      * @see XdocMarkup#SECTION_TAG
      * @see XdocMarkup#SUBSECTION_TAG
      */
-    protected void onSection_( int depth )
-    {
-        if ( depth == SECTION_LEVEL_1 )
-        {
-            writeEndTag( SECTION_TAG );
-        }
-        else if ( depth == SECTION_LEVEL_2 )
-        {
-            writeEndTag( SUBSECTION_TAG );
+    protected void onSection_(int depth) {
+        if (depth == SECTION_LEVEL_1) {
+            writeEndTag(SECTION_TAG);
+        } else if (depth == SECTION_LEVEL_2) {
+            writeEndTag(SUBSECTION_TAG);
         }
     }
 
@@ -327,26 +281,22 @@ public class XdocSink
      * {@inheritDoc}
      *
      * Starts a section title.
-     * @see javax.swing.text.html.HTML.Tag#H4
-     * @see javax.swing.text.html.HTML.Tag#H5
-     * @see javax.swing.text.html.HTML.Tag#H6
+     * @see #H3
+     * @see #H4
+     * @see #H5
+     * @see #H6
      */
-    protected void onSectionTitle( int depth, SinkEventAttributes attributes )
-    {
-        MutableAttributeSet atts = SinkUtils.filterAttributes(
-                attributes, SinkUtils.SINK_SECTION_ATTRIBUTES  );
+    protected void onSectionTitle(int depth, SinkEventAttributes attributes) {
+        MutableAttributeSet atts = SinkUtils.filterAttributes(attributes, SinkUtils.SINK_SECTION_ATTRIBUTES);
 
-        if ( depth == SECTION_LEVEL_3 )
-        {
-            writeStartTag( H4, atts );
-        }
-        else if ( depth == SECTION_LEVEL_4 )
-        {
-            writeStartTag( H5, atts );
-        }
-        else if ( depth == SECTION_LEVEL_5 )
-        {
-            writeStartTag( H6, atts );
+        if (depth == SECTION_LEVEL_3) {
+            writeStartTag(H3, atts);
+        } else if (depth == SECTION_LEVEL_4) {
+            writeStartTag(H4, atts);
+        } else if (depth == SECTION_LEVEL_5) {
+            writeStartTag(H5, atts);
+        } else if (depth == SECTION_LEVEL_6) {
+            writeStartTag(H6, atts);
         }
     }
 
@@ -354,27 +304,22 @@ public class XdocSink
      * {@inheritDoc}
      *
      * Ends a section title.
-     * @see javax.swing.text.html.HTML.Tag#H4
-     * @see javax.swing.text.html.HTML.Tag#H5
-     * @see javax.swing.text.html.HTML.Tag#H6
+     * @see #H3
+     * @see #H4
+     * @see #H5
+     * @see #H6
      */
-    protected void onSectionTitle_( int depth )
-    {
-        if ( depth == SECTION_LEVEL_1 || depth == SECTION_LEVEL_2 )
-        {
-            write( String.valueOf( QUOTE ) + GREATER_THAN );
-        }
-        else if ( depth == SECTION_LEVEL_3 )
-        {
-            writeEndTag( H4 );
-        }
-        else if ( depth == SECTION_LEVEL_4 )
-        {
-            writeEndTag( H5 );
-        }
-        else if ( depth == SECTION_LEVEL_5 )
-        {
-            writeEndTag( H6 );
+    protected void onSectionTitle_(int depth) {
+        if (depth == SECTION_LEVEL_1 || depth == SECTION_LEVEL_2) {
+            write(String.valueOf(QUOTE) + GREATER_THAN);
+        } else if (depth == SECTION_LEVEL_3) {
+            writeEndTag(H3);
+        } else if (depth == SECTION_LEVEL_4) {
+            writeEndTag(H4);
+        } else if (depth == SECTION_LEVEL_5) {
+            writeEndTag(H5);
+        } else if (depth == SECTION_LEVEL_6) {
+            writeEndTag(H6);
         }
     }
 
@@ -389,37 +334,27 @@ public class XdocSink
      * @see javax.swing.text.html.HTML.Tag#PRE
      * @param attributes a {@link org.apache.maven.doxia.sink.SinkEventAttributes} object.
      */
-    public void verbatim( SinkEventAttributes attributes )
-    {
-        setVerbatimFlag( true );
+    public void verbatim(SinkEventAttributes attributes) {
 
-        MutableAttributeSet atts = SinkUtils.filterAttributes(
-                attributes, SinkUtils.SINK_VERBATIM_ATTRIBUTES  );
+        MutableAttributeSet atts = SinkUtils.filterAttributes(attributes, SinkUtils.SINK_VERBATIM_ATTRIBUTES);
 
-
-        if ( atts == null )
-        {
+        if (atts == null) {
             atts = new SinkEventAttributeSet();
         }
 
-        boolean boxed = false;
-
-        if ( atts.isDefined( SinkEventAttributes.DECORATION ) )
-        {
-            boxed = "boxed".equals( atts.getAttribute( SinkEventAttributes.DECORATION ) );
+        this.setVerbatimMode(VerbatimMode.ON);
+        if (atts.isDefined(SinkEventAttributes.DECORATION)) {
+            if ("source".equals(atts.getAttribute(SinkEventAttributes.DECORATION))) {
+                this.setVerbatimMode(VerbatimMode.ON_WITH_CODE);
+            }
         }
 
-        boxedFlag = boxed;
-        atts.removeAttribute( SinkEventAttributes.DECORATION );
+        atts.removeAttribute(SinkEventAttributes.DECORATION);
 
-        if ( boxed )
-        {
-            writeStartTag( SOURCE_TAG, atts );
-        }
-        else
-        {
-            atts.removeAttribute( Attribute.ALIGN.toString() );
-            writeStartTag( PRE, atts );
+        if (getVerbatimMode() == VerbatimMode.ON_WITH_CODE) {
+            writeStartTag(SOURCE_TAG, atts);
+        } else {
+            writeStartTag(PRE, atts);
         }
     }
 
@@ -429,119 +364,63 @@ public class XdocSink
      * @see XdocMarkup#SOURCE_TAG
      * @see javax.swing.text.html.HTML.Tag#PRE
      */
-    public void verbatim_()
-    {
-        if ( boxedFlag )
-        {
-            writeEndTag( SOURCE_TAG );
-        }
-        else
-        {
-            writeEndTag( PRE );
+    public void verbatim_() {
+        if (getVerbatimMode() == VerbatimMode.ON_WITH_CODE) {
+            writeEndTag(SOURCE_TAG);
+        } else {
+            writeEndTag(PRE);
         }
 
-        setVerbatimFlag( false );
-
-        boxedFlag = false;
+        this.setVerbatimMode(VerbatimMode.OFF);
     }
 
     /**
-     * The default align is <code>center</code>.
-     *
      * {@inheritDoc}
+     *
      * @see javax.swing.text.html.HTML.Tag#TABLE
      */
-    public void tableRows( int[] justification, boolean grid )
-    {
-        // similar to super.tableRows( justification, grid ) but without class.
+    public void tableRows(int[] justification, boolean grid) {
+        // similar to super.tableRows(justification, grid) but without class.
 
-        this.tableRows = true;
-
-        setCellJustif( justification );
-
-        if ( this.tableAttributes == null )
-        {
-            this.tableAttributes = new SinkEventAttributeSet( 0 );
-        }
+        setCellJustif(justification);
 
         MutableAttributeSet att = new SinkEventAttributeSet();
 
-        if ( !tableAttributes.isDefined( Attribute.BORDER.toString() ) )
-        {
-            att.addAttribute( Attribute.BORDER, ( grid ? "1" : "0" ) );
+        if (!tableAttributes.isDefined(Attribute.BORDER.toString())) {
+            att.addAttribute(Attribute.BORDER, (grid ? "1" : "0"));
         }
 
-        att.addAttributes( tableAttributes );
+        att.addAttributes(tableAttributes);
 
-        tableAttributes.removeAttributes( tableAttributes );
+        tableAttributes.removeAttributes(tableAttributes);
 
-        writeStartTag( TABLE, att );
+        writeStartTag(TABLE, att);
     }
 
     /**
-     * The default valign is <code>top</code>.
-     *
      * {@inheritDoc}
      *
      * @see javax.swing.text.html.HTML.Tag#TR
      */
-    public void tableRow()
-    {
-        MutableAttributeSet att = new SinkEventAttributeSet();
-        att.addAttribute( Attribute.VALIGN, "top" );
+    @Override
+    public void tableRow(SinkEventAttributes attributes) {
 
-        writeStartTag( TR, att );
+        writeStartTag(TR, attributes);
 
-        setCellCount( 0 );
+        setCellCount(0);
     }
 
     /**
      * <p>close.</p>
      */
-    public void close()
-    {
+    public void close() {
         super.close();
 
         init();
-    }
-
-    /**
-     * Adds a link with an optional target.
-     *
-     * @param name the link name.
-     * @param target the link target, may be null.
-     */
-    public void link( String name, String target )
-    {
-        if ( isHeadFlag() )
-        {
-            return;
-        }
-
-        MutableAttributeSet att = new SinkEventAttributeSet();
-
-        att.addAttribute( Attribute.HREF, HtmlTools.escapeHTML( name ) );
-
-        if ( target != null )
-        {
-            att.addAttribute( Attribute.TARGET, target );
-        }
-
-        writeStartTag( A, att );
     }
 
     // ----------------------------------------------------------------------
     //
     // ----------------------------------------------------------------------
 
-    /**
-     * Write text to output, preserving white space.
-     *
-     * @param text The text to write.
-     * @deprecated use write(String)
-     */
-    protected void markup( String text )
-    {
-        write( text );
-    }
 }

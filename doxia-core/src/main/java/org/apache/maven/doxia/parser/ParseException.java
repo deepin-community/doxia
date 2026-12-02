@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.parser;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser;
 
 /**
  * Encapsulate a Doxia parse error.
@@ -25,9 +24,7 @@ package org.apache.maven.doxia.parser;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-public class ParseException
-    extends Exception
-{
+public class ParseException extends Exception {
     /** serialVersionUID */
     static final long serialVersionUID = 295967936746221567L;
 
@@ -41,6 +38,18 @@ public class ParseException
     private int columnNumber;
 
     /**
+     * Construct a new <code>ParseException</code> with the specified cause.
+     * <br>
+     * <b>Note</b>: no line or column number will be used.
+     *
+     * @param e the cause. This can be retrieved later by the <code>Throwable.getCause()</code> method.
+     * (A null value is permitted, and indicates that the cause is nonexistent or unknown.)
+     */
+    public ParseException(Exception e) {
+        this(null, e, null, -1, -1);
+    }
+
+    /**
      * Construct a new <code>ParseException</code> with the specified detail message.
      * <br>
      * <b>Note</b>: no line or column number will be used.
@@ -48,9 +57,8 @@ public class ParseException
      * @param message The detailed message.
      * This can later be retrieved by the <code>Throwable.getMessage()</code> method.
      */
-    public ParseException( String message )
-    {
-        this( null, message, null, -1, -1 );
+    public ParseException(String message) {
+        this(message, null, null, -1, -1);
     }
 
     /**
@@ -63,9 +71,8 @@ public class ParseException
      * @param e the cause. This can be retrieved later by the <code>Throwable.getCause()</code> method.
      * (A null value is permitted, and indicates that the cause is nonexistent or unknown.)
      */
-    public ParseException( String message, Exception e )
-    {
-        this( e, message, null, -1, -1 );
+    public ParseException(String message, Exception e) {
+        this(message, e, null, -1, -1);
     }
 
     /**
@@ -80,9 +87,8 @@ public class ParseException
      * This can later be retrieved by the getColumnNumber() method.
      * @since 1.1
      */
-    public ParseException( String message, int line, int column )
-    {
-        this( null, message, null, line, column );
+    public ParseException(String message, int line, int column) {
+        this(message, null, null, line, column);
     }
 
     /**
@@ -99,27 +105,13 @@ public class ParseException
      * This can later be retrieved by the getColumnNumber() method.
      * @since 1.1
      */
-    public ParseException( String message, Exception e, int line, int column )
-    {
-        this( e, message, null, line, column );
-    }
-
-    /**
-     * Constructs a new exception with the specified cause. The error message is
-     *  (cause == null ? null : cause.toString() ).
-     *
-     * @param e the cause. This can be retrieved later by the <code>Throwable.getCause()</code> method.
-     * (A null value is permitted, and indicates that the cause is nonexistent or unknown.)
-     * @deprecated Using {@link #ParseException(Exception, int, int)} to specify the line and column number.
-     */
-    public ParseException( Exception e )
-    {
-        this( e, null, null, -1, -1 );
+    public ParseException(String message, Exception e, int line, int column) {
+        this(message, e, null, line, column);
     }
 
     /**
      * Constructs a new exception with the specified cause, line number and column number. The error message is
-     *  (cause == null ? null : cause.toString() ).
+     *  (cause == null ? null : cause.toString()).
      *
      * @param e the cause. This can be retrieved later by the <code>Throwable.getCause()</code> method.
      * (A null value is permitted, and indicates that the cause is nonexistent or unknown.)
@@ -129,26 +121,8 @@ public class ParseException
      * This can later be retrieved by the getColumnNumber() method.
      * @since 1.1
      */
-    public ParseException( Exception e, int line, int column )
-    {
-        this( e, null, null, line, column );
-    }
-
-    /**
-     * Construct a new <code>ParseException</code> with the specified cause,
-     * filename and linenumber.
-     *
-     * @param e the cause. This can be retrieved later by the <code>Throwable.getCause()</code> method.
-     * (A null value is permitted, and indicates that the cause is nonexistent or unknown.)
-     * @param file Name of a file that couldn't be parsed.
-     * This can later be retrieved by the getFileName() method.
-     * @param line The line number where the parsing failed.
-     * This can later be retrieved by the getLineNumber() method.
-     * @deprecated Using {@link #ParseException(Exception, String, int, int)} to specify the column number.
-     */
-    public ParseException( Exception e, String file, int line )
-    {
-        this( e, null, file, line, -1 );
+    public ParseException(Exception e, int line, int column) {
+        this(null, e, null, line, column);
     }
 
     /**
@@ -164,30 +138,28 @@ public class ParseException
      * @param column The column number where the parsing failed.
      * This can later be retrieved by the getColumnNumber() method.
      */
-    public ParseException( Exception e, String file, int line, int column )
-    {
-        this( e, null, file, line, column );
+    public ParseException(Exception e, String file, int line, int column) {
+        this(null, e, file, line, column);
     }
 
     /**
      * Construct a new <code>ParseException</code> with the specified cause, detail message,
      * filename, line number and column number.
-     *
-     * @param e the cause. This can be retrieved later by the <code>Throwable.getCause()</code> method.
-     * (A null value is permitted, and indicates that the cause is nonexistent or unknown.)
      * @param message The detailed message.
      * This can later be retrieved by the <code>Throwable.getMessage()</code> method.
+     * @param e the cause. This can be retrieved later by the <code>Throwable.getCause()</code> method.
+     * (A null value is permitted, and indicates that the cause is nonexistent or unknown.)
      * @param file Name of a file that couldn't be parsed.
      * This can later be retrieved by the getFileName() method.
      * @param line The line number where the parsing failed.
      * This can later be retrieved by the getLineNumber() method.
      * @param column The column number where the parsing failed.
      * This can later be retrieved by the getColumnNumber() method.
+     *
      * @since 1.1
      */
-    public ParseException( Exception e, String message, String file, int line, int column )
-    {
-        super( ( message == null ) ? ( ( e == null ) ? null : e.getMessage() ) : message, e );
+    public ParseException(String message, Exception e, String file, int line, int column) {
+        super(message, e);
 
         this.fileName = file;
         this.lineNumber = line;
@@ -199,8 +171,7 @@ public class ParseException
      *
      * @return the file name that caused the <code>ParseException</code>.
      */
-    public String getFileName()
-    {
+    public String getFileName() {
         return fileName;
     }
 
@@ -209,8 +180,7 @@ public class ParseException
      *
      * @return the line number where the <code>ParseException</code> occurred.
      */
-    public int getLineNumber()
-    {
+    public int getLineNumber() {
         return lineNumber;
     }
 
@@ -220,8 +190,7 @@ public class ParseException
      * @return the column number where the <code>ParseException</code> occurred.
      * @since 1.1
      */
-    public int getColumnNumber()
-    {
+    public int getColumnNumber() {
         return columnNumber;
     }
 }

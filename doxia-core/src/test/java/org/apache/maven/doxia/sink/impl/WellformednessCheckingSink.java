@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,14 +16,13 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Stack;
 
 import org.apache.maven.doxia.sink.SinkEventAttributes;
-import org.apache.maven.doxia.sink.impl.AbstractSink;
-
 
 /**
  * This sink is used for testing purposes in order to check wether
@@ -33,725 +30,253 @@ import org.apache.maven.doxia.sink.impl.AbstractSink;
  *
  * @author <a href="mailto:lars@trieloff.net">Lars Trieloff</a>
  */
-public class WellformednessCheckingSink
-    extends AbstractSink
-{
+public class WellformednessCheckingSink extends AbstractSink {
     private final Stack<String> elements = new Stack<>();
 
     private final List<String> errors = new LinkedList<>();
 
     @Override
-    public void head()
-    {
-        startElement( "head" );
+    public void head_() {
+        checkWellformedness("head");
     }
 
     @Override
-    public void head_()
-    {
-        checkWellformedness( "head" );
+    public void body_() {
+        checkWellformedness("body");
     }
 
     @Override
-    public void body()
-    {
-        startElement( "body" );
+    public void article_() {
+        checkWellformedness("article");
     }
 
     @Override
-    public void body_()
-    {
-        checkWellformedness( "body" );
+    public void navigation_() {
+        checkWellformedness("navigation");
     }
 
     @Override
-    public void article()
-    {
-        startElement( "article" );
+    public void sidebar_() {
+        checkWellformedness("sidebar");
     }
 
     @Override
-    public void article_()
-    {
-        checkWellformedness( "article" );
+    public void header_() {
+        checkWellformedness("header");
     }
 
     @Override
-    public void navigation()
-    {
-        startElement( "navigation" );
+    public void content_() {
+        checkWellformedness("content");
     }
 
     @Override
-    public void navigation_()
-    {
-        checkWellformedness( "navigation" );
+    public void footer_() {
+        checkWellformedness("footer");
     }
 
     @Override
-    public void sidebar()
-    {
-        startElement( "sidebar" );
+    public void list_() {
+        checkWellformedness("list");
     }
 
     @Override
-    public void sidebar_()
-    {
-        checkWellformedness( "sidebar" );
+    public void listItem_() {
+        checkWellformedness("listItem");
     }
 
     @Override
-    public void section1()
-    {
-        startElement( "section1" );
+    public void numberedList_() {
+        checkWellformedness("numberedList");
     }
 
     @Override
-    public void section1_()
-    {
-        checkWellformedness( "section1" );
+    public void numberedListItem_() {
+        checkWellformedness("numberedListItem");
     }
 
     @Override
-    public void section2()
-    {
-        startElement( "section2" );
+    public void definitionList_() {
+        checkWellformedness("definitionList");
     }
 
     @Override
-    public void section2_()
-    {
-        checkWellformedness( "section2" );
+    public void definitionListItem_() {
+        checkWellformedness("definitionListItem");
     }
 
     @Override
-    public void section3()
-    {
-        startElement( "section3" );
+    public void definition_() {
+        checkWellformedness("definition");
     }
 
     @Override
-    public void section3_()
-    {
-        checkWellformedness( "section3" );
+    public void figure_() {
+        checkWellformedness("figure");
     }
 
     @Override
-    public void section4()
-    {
-        startElement( "section4" );
+    public void table_() {
+        checkWellformedness("table");
     }
 
     @Override
-    public void section4_()
-    {
-        checkWellformedness( "section4" );
+    public void tableRows_() {
+        checkWellformedness("tableRows");
     }
 
     @Override
-    public void section5()
-    {
-        startElement( "section5" );
+    public void tableRow_() {
+        checkWellformedness("tableRow");
     }
 
     @Override
-    public void section5_()
-    {
-        checkWellformedness( "section5" );
+    public void title_() {
+        checkWellformedness("title");
     }
 
     @Override
-    public void section6()
-    {
-        startElement( "section6" );
+    public void author_() {
+        checkWellformedness("author");
     }
 
     @Override
-    public void section6_()
-    {
-        checkWellformedness( "section6" );
+    public void date_() {
+        checkWellformedness("date");
     }
 
     @Override
-    public void header()
-    {
-        startElement( "header" );
+    public void paragraph_() {
+        checkWellformedness("paragraph");
     }
 
     @Override
-    public void header_()
-    {
-        checkWellformedness( "header" );
+    public void data_() {
+        checkWellformedness("data");
     }
 
     @Override
-    public void content()
-    {
-        startElement( "content" );
+    public void time_() {
+        checkWellformedness("time");
     }
 
     @Override
-    public void content_()
-    {
-        checkWellformedness( "content" );
+    public void address_() {
+        checkWellformedness("address");
     }
 
     @Override
-    public void footer()
-    {
-        startElement( "footer" );
+    public void blockquote_() {
+        checkWellformedness("blockquote");
     }
 
     @Override
-    public void footer_()
-    {
-        checkWellformedness( "footer" );
+    public void division_() {
+        checkWellformedness("division");
     }
 
     @Override
-    public void list()
-    {
-        startElement( "list" );
+    public void verbatim_() {
+        checkWellformedness("verbatim");
     }
 
     @Override
-    public void list_()
-    {
-        checkWellformedness( "list" );
+    public void definedTerm_() {
+        checkWellformedness("definedTerm");
     }
 
     @Override
-    public void listItem()
-    {
-        startElement( "listItem" );
+    public void figureCaption_() {
+        checkWellformedness("figureCaption");
     }
 
     @Override
-    public void listItem_()
-    {
-        checkWellformedness( "listItem" );
+    public void tableCell_() {
+        checkWellformedness("tableCell");
     }
 
     @Override
-    public void numberedList( int numbering )
-    {
-        startElement( "numberedList" );
+    public void tableHeaderCell_() {
+        checkWellformedness("tableHeaderCell");
     }
 
     @Override
-    public void numberedList_()
-    {
-        checkWellformedness( "numberedList" );
+    public void tableCaption_() {
+        checkWellformedness("tableCaption");
     }
 
     @Override
-    public void numberedListItem()
-    {
-        startElement( "numberedListItem" );
-    }
-
-    @Override
-    public void numberedListItem_()
-    {
-        checkWellformedness( "numberedListItem" );
-    }
-
-    @Override
-    public void definitionList()
-    {
-        startElement( "definitionList" );
-    }
-
-    @Override
-    public void definitionList_()
-    {
-        checkWellformedness( "definitionList" );
-    }
-
-    @Override
-    public void definitionListItem()
-    {
-        startElement( "definitionListItem" );
-    }
-
-    @Override
-    public void definitionListItem_()
-    {
-        checkWellformedness( "definitionListItem" );
-    }
-
-    @Override
-    public void definition()
-    {
-        startElement( "definition" );
-    }
-
-    @Override
-    public void definition_()
-    {
-        checkWellformedness( "definition" );
-    }
-
-    @Override
-    public void figure()
-    {
-        startElement( "figure" );
-    }
-
-    @Override
-    public void figure_()
-    {
-        checkWellformedness( "figure" );
-    }
-
-    @Override
-    public void table()
-    {
-        startElement( "table" );
-    }
-
-    @Override
-    public void table_()
-    {
-        checkWellformedness( "table" );
-    }
-
-    @Override
-    public void tableRows( int[] justification, boolean grid )
-    {
-        startElement( "tableRows" );
-    }
-
-    @Override
-    public void tableRows_()
-    {
-        checkWellformedness( "tableRows" );
-    }
-
-    @Override
-    public void tableRow()
-    {
-        startElement( "tableRow" );
-    }
-
-    @Override
-    public void tableRow_()
-    {
-        checkWellformedness( "tableRow" );
-    }
-
-    @Override
-    public void title()
-    {
-        startElement( "title" );
-    }
-
-    @Override
-    public void title_()
-    {
-        checkWellformedness( "title" );
-    }
-
-    @Override
-    public void author()
-    {
-        startElement( "author" );
-    }
-
-    @Override
-    public void author_()
-    {
-        checkWellformedness( "author" );
-    }
-
-    @Override
-    public void date()
-    {
-        startElement( "date" );
-    }
-
-    @Override
-    public void date_()
-    {
-        checkWellformedness( "date" );
-    }
-
-    @Override
-    public void sectionTitle()
-    {
-        startElement( "sectionTitle" );
-    }
-
-    @Override
-    public void sectionTitle_()
-    {
-        checkWellformedness( "sectionTitle" );
-    }
-
-    @Override
-    public void sectionTitle1()
-    {
-        startElement( "sectionTitle1" );
-    }
-
-    @Override
-    public void sectionTitle1_()
-    {
-        checkWellformedness( "sectionTitle1" );
-    }
-
-    @Override
-    public void sectionTitle2()
-    {
-        startElement( "sectionTitle2" );
-    }
-
-    @Override
-    public void sectionTitle2_()
-    {
-        checkWellformedness( "sectionTitle2" );
-    }
-
-    @Override
-    public void sectionTitle3()
-    {
-        startElement( "sectionTitle3" );
-    }
-
-    @Override
-    public void sectionTitle3_()
-    {
-        checkWellformedness( "sectionTitle3" );
-    }
-
-    @Override
-    public void sectionTitle4()
-    {
-        startElement( "sectionTitle4" );
-    }
-
-    @Override
-    public void sectionTitle4_()
-    {
-        checkWellformedness( "sectionTitle4" );
-    }
-
-    @Override
-    public void sectionTitle5()
-    {
-        startElement( "sectionTitle5" );
-    }
-
-    @Override
-    public void sectionTitle5_()
-    {
-        checkWellformedness( "sectionTitle5" );
-    }
-
-
-    @Override
-    public void sectionTitle6()
-    {
-        startElement( "sectionTitle6" );
-    }
-
-    @Override
-    public void sectionTitle6_()
-    {
-        checkWellformedness( "sectionTitle6" );
-    }
-
-    @Override
-    public void paragraph()
-    {
-        startElement( "paragraph" );
-    }
-
-    @Override
-    public void paragraph_()
-    {
-        checkWellformedness( "paragraph" );
-    }
-
-    @Override
-    public void data( String value )
-    {
-        startElement( "data" );
-    }
-
-    @Override
-    public void data_()
-    {
-        checkWellformedness( "data" );
-    }
-
-    @Override
-    public void time( String datetime )
-    {
-        startElement( "time" );
-    }
-
-    @Override
-    public void time_()
-    {
-        checkWellformedness( "time" );
-    }
-
-    @Override
-    public void address()
-    {
-        startElement( "address" );
-    }
-
-    @Override
-    public void address_()
-    {
-        checkWellformedness( "address" );
-    }
-
-    @Override
-    public void blockquote()
-    {
-        startElement( "blockquote" );
-    }
-
-    @Override
-    public void blockquote_()
-    {
-        checkWellformedness( "blockquote" );
-    }
-
-    @Override
-    public void division()
-    {
-        startElement( "division" );
-    }
-
-    @Override
-    public void division_()
-    {
-        checkWellformedness( "division" );
-    }
-
-    @Override
-    public void verbatim( boolean boxed )
-    {
-        startElement( "verbatim" );
-    }
-
-    @Override
-    public void verbatim_()
-    {
-        checkWellformedness( "verbatim" );
-    }
-
-    @Override
-    public void definedTerm()
-    {
-        startElement( "definedTerm" );
-    }
-
-    @Override
-    public void definedTerm_()
-    {
-        checkWellformedness( "definedTerm" );
-    }
-
-    @Override
-    public void figureCaption()
-    {
-        startElement( "figureCaption" );
-    }
-
-    @Override
-    public void figureCaption_()
-    {
-        checkWellformedness( "figureCaption" );
-    }
-
-    @Override
-    public void tableCell()
-    {
-        startElement( "tableCell" );
-    }
-
-    @Override
-    public void tableCell( String width )
-    {
-        startElement( "tableCell" );
-    }
-
-    @Override
-    public void tableCell_()
-    {
-        checkWellformedness( "tableCell" );
-    }
-
-    @Override
-    public void tableHeaderCell()
-    {
-        startElement( "tableHeaderCell" );
-    }
-
-    @Override
-    public void tableHeaderCell( String width )
-    {
-        startElement( "tableHeaderCell" );
-    }
-
-    @Override
-    public void tableHeaderCell_()
-    {
-        checkWellformedness( "tableHeaderCell" );
-    }
-
-    @Override
-    public void tableCaption()
-    {
-        startElement( "tableCaption" );
-    }
-
-    @Override
-    public void tableCaption_()
-    {
-        checkWellformedness( "tableCaption" );
-    }
-
-    @Override
-    public void figureGraphics( String name )
-    {
+    public void pageBreak() {
         // nop
     }
 
     @Override
-    public void horizontalRule()
-    {
+    public void anchor_() {
+        checkWellformedness("anchor");
+    }
+
+    @Override
+    public void link_() {
+        checkWellformedness("link");
+    }
+
+    @Override
+    public void inline_() {
+        checkWellformedness("inline");
+    }
+
+    @Override
+    public void italic() {
+        startElement("italic");
+    }
+
+    @Override
+    public void italic_() {
+        checkWellformedness("italic");
+    }
+
+    @Override
+    public void bold() {
+        startElement("bold");
+    }
+
+    @Override
+    public void bold_() {
+        checkWellformedness("bold");
+    }
+
+    @Override
+    public void monospaced() {
+        startElement("monospaced");
+    }
+
+    @Override
+    public void monospaced_() {
+        checkWellformedness("monospaced");
+    }
+
+    @Override
+    public void nonBreakingSpace() {
         // nop
     }
 
     @Override
-    public void pageBreak()
-    {
+    public void rawText(String text) {
         // nop
     }
 
     @Override
-    public void anchor( String name )
-    {
-        startElement( "anchor" );
-    }
-
-    @Override
-    public void anchor_()
-    {
-        checkWellformedness( "anchor" );
-    }
-
-    @Override
-    public void link( String name )
-    {
-        startElement( "link" );
-    }
-
-    @Override
-    public void link_()
-    {
-        checkWellformedness( "link" );
-    }
-
-    @Override
-    public void inline()
-    {
-        startElement( "inline" );
-    }
-
-    @Override
-    public void inline_()
-    {
-        checkWellformedness( "inline" );
-    }
-
-    @Override
-    public void italic()
-    {
-        startElement( "italic" );
-    }
-
-    @Override
-    public void italic_()
-    {
-        checkWellformedness( "italic" );
-    }
-
-    @Override
-    public void bold()
-    {
-        startElement( "bold" );
-    }
-
-    @Override
-    public void bold_()
-    {
-        checkWellformedness( "bold" );
-    }
-
-    @Override
-    public void monospaced()
-    {
-        startElement( "monospaced" );
-    }
-
-    @Override
-    public void monospaced_()
-    {
-        checkWellformedness( "monospaced" );
-    }
-
-    @Override
-    public void lineBreak()
-    {
+    public void comment(String comment) {
         // nop
     }
 
     @Override
-    public void lineBreakOpportunity()
-    {
+    public void flush() {
         // nop
     }
 
     @Override
-    public void nonBreakingSpace()
-    {
-        // nop
-    }
-
-    @Override
-    public void text( String text )
-    {
-        // nop
-    }
-
-    @Override
-    public void rawText( String text )
-    {
-        // nop
-    }
-
-    @Override
-    public void comment( String comment )
-    {
-        // nop
-    }
-
-    @Override
-    public void flush()
-    {
-        // nop
-    }
-
-    @Override
-    public void close()
-    {
+    public void close() {
         this.elements.clear();
         this.errors.clear();
     }
@@ -762,8 +287,7 @@ public class WellformednessCheckingSink
      *
      * @return false for non-wellformed models
      */
-    public boolean isWellformed()
-    {
+    public boolean isWellformed() {
         return errors.isEmpty();
     }
 
@@ -773,14 +297,12 @@ public class WellformednessCheckingSink
      *
      * @return the expected and acual elements
      */
-    public String getOffender()
-    {
-        if ( isWellformed() )
-        {
+    public String getOffender() {
+        if (isWellformed()) {
             return null;
         }
 
-        return errors.get( errors.size() - 1 );
+        return errors.get(errors.size() - 1);
     }
 
     /**
@@ -788,8 +310,7 @@ public class WellformednessCheckingSink
      *
      * @return a list of String of error messages
      */
-    public List<String> getOffenders()
-    {
+    public List<String> getOffenders() {
         return errors;
     }
 
@@ -799,13 +320,11 @@ public class WellformednessCheckingSink
      *
      * @param actual the local-name of the encountered element
      */
-    private void checkWellformedness( String actual )
-    {
+    private void checkWellformedness(String actual) {
         String expected = elements.pop();
 
-        if ( !expected.equals( actual ) )
-        {
-            errors.add( "Encountered closing: " + actual + ", expected " + expected );
+        if (!expected.equals(actual)) {
+            errors.add("Encountered closing: " + actual + ", expected " + expected);
         }
     }
 
@@ -815,284 +334,242 @@ public class WellformednessCheckingSink
      *
      * @param string the local-name of the start-tag
      */
-    private void startElement( String string )
-    {
-        elements.push( string );
+    private void startElement(String string) {
+        elements.push(string);
     }
 
     @Override
-    public void head( SinkEventAttributes attributes )
-    {
-        head();
+    public void head(SinkEventAttributes attributes) {
+        startElement("head");
     }
 
     @Override
-    public void title( SinkEventAttributes attributes )
-    {
-        title();
+    public void title(SinkEventAttributes attributes) {
+        startElement("title");
     }
 
     @Override
-    public void author( SinkEventAttributes attributes )
-    {
-        author();
+    public void author(SinkEventAttributes attributes) {
+        startElement("author");
     }
 
     @Override
-    public void date( SinkEventAttributes attributes )
-    {
-        date();
+    public void date(SinkEventAttributes attributes) {
+        startElement("date");
     }
 
     @Override
-    public void body( SinkEventAttributes attributes )
-    {
-        body();
+    public void body(SinkEventAttributes attributes) {
+        startElement("body");
     }
 
     @Override
-    public void article( SinkEventAttributes attributes )
-    {
-        article();
+    public void article(SinkEventAttributes attributes) {
+        startElement("article");
     }
 
     @Override
-    public void navigation( SinkEventAttributes attributes )
-    {
-        navigation();
+    public void navigation(SinkEventAttributes attributes) {
+        startElement("navigation");
     }
 
     @Override
-    public void sidebar( SinkEventAttributes attributes )
-    {
-        sidebar();
+    public void sidebar(SinkEventAttributes attributes) {
+        startElement("sidebar");
     }
 
     @Override
-    public void section( int level, SinkEventAttributes attributes )
-    {
-        startElement( "section" + level );
+    public void section(int level, SinkEventAttributes attributes) {
+        startElement("section" + level);
     }
 
     @Override
-    public void section_( int level )
-    {
-        checkWellformedness( "section" + level );
+    public void section_(int level) {
+        checkWellformedness("section" + level);
     }
 
     @Override
-    public void sectionTitle( int level, SinkEventAttributes attributes )
-    {
-        startElement( "sectionTitle" + level );
+    public void sectionTitle(int level, SinkEventAttributes attributes) {
+        startElement("sectionTitle" + level);
     }
 
     @Override
-    public void sectionTitle_( int level )
-    {
-        checkWellformedness( "sectionTitle" + level );
+    public void sectionTitle_(int level) {
+        checkWellformedness("sectionTitle" + level);
     }
 
     @Override
-    public void header( SinkEventAttributes attributes )
-    {
-        header();
+    public void header(SinkEventAttributes attributes) {
+        startElement("header");
     }
 
     @Override
-    public void content( SinkEventAttributes attributes )
-    {
-        content();
+    public void content(SinkEventAttributes attributes) {
+        startElement("content");
     }
 
     @Override
-    public void footer( SinkEventAttributes attributes )
-    {
-        footer();
+    public void footer(SinkEventAttributes attributes) {
+        startElement("footer");
     }
 
     @Override
-    public void list( SinkEventAttributes attributes )
-    {
-        list();
+    public void list(SinkEventAttributes attributes) {
+        startElement("list");
     }
 
     @Override
-    public void listItem( SinkEventAttributes attributes )
-    {
-        listItem();
+    public void listItem(SinkEventAttributes attributes) {
+        startElement("listItem");
     }
 
     @Override
-    public void numberedList( int numbering, SinkEventAttributes attributes )
-    {
-        numberedList( numbering );
+    public void numberedList(int numbering, SinkEventAttributes attributes) {
+        startElement("numberedList");
     }
 
     @Override
-    public void numberedListItem( SinkEventAttributes attributes )
-    {
-        numberedListItem();
+    public void numberedListItem(SinkEventAttributes attributes) {
+        startElement("numberedListItem");
     }
 
     @Override
-    public void definitionList( SinkEventAttributes attributes )
-    {
-        definitionList();
+    public void definitionList(SinkEventAttributes attributes) {
+        startElement("definitionList");
     }
 
     @Override
-    public void definitionListItem( SinkEventAttributes attributes )
-    {
-        definitionListItem();
+    public void definitionListItem(SinkEventAttributes attributes) {
+        startElement("definitionListItem");
     }
 
     @Override
-    public void definition( SinkEventAttributes attributes )
-    {
-        definition();
+    public void definition(SinkEventAttributes attributes) {
+        startElement("definition");
     }
 
     @Override
-    public void definedTerm( SinkEventAttributes attributes )
-    {
-        definedTerm();
+    public void definedTerm(SinkEventAttributes attributes) {
+        startElement("definedTerm");
     }
 
     @Override
-    public void figure( SinkEventAttributes attributes )
-    {
-        figure();
+    public void figure(SinkEventAttributes attributes) {
+        startElement("figure");
     }
 
     @Override
-    public void figureCaption( SinkEventAttributes attributes )
-    {
-        figureCaption();
+    public void figureCaption(SinkEventAttributes attributes) {
+        startElement("figureCaption");
     }
 
     @Override
-    public void figureGraphics( String src, SinkEventAttributes attributes )
-    {
-        figureGraphics( src );
+    public void figureGraphics(String src, SinkEventAttributes attributes) {
+        // nop
     }
 
     @Override
-    public void table( SinkEventAttributes attributes )
-    {
-        table();
+    public void table(SinkEventAttributes attributes) {
+        startElement("table");
     }
 
     @Override
-    public void tableRow( SinkEventAttributes attributes )
-    {
-        tableRow();
+    public void tableRows(int[] justification, boolean grid) {
+        startElement("tableRows");
     }
 
     @Override
-    public void tableCell( SinkEventAttributes attributes )
-    {
-        tableCell();
+    public void tableRow(SinkEventAttributes attributes) {
+        startElement("tableRow");
     }
 
     @Override
-    public void tableHeaderCell( SinkEventAttributes attributes )
-    {
-        tableHeaderCell();
+    public void tableCell(SinkEventAttributes attributes) {
+        startElement("tableCell");
     }
 
     @Override
-    public void tableCaption( SinkEventAttributes attributes )
-    {
-        tableCaption();
+    public void tableHeaderCell(SinkEventAttributes attributes) {
+        startElement("tableHeaderCell");
     }
 
     @Override
-    public void paragraph( SinkEventAttributes attributes )
-    {
-        paragraph();
+    public void tableCaption(SinkEventAttributes attributes) {
+        startElement("tableCaption");
     }
 
     @Override
-    public void data( String value, SinkEventAttributes attributes )
-    {
-        data( value );
+    public void paragraph(SinkEventAttributes attributes) {
+        startElement("paragraph");
     }
 
     @Override
-    public void time( String datetime, SinkEventAttributes attributes )
-    {
-        time( datetime );
+    public void data(String value, SinkEventAttributes attributes) {
+        startElement("data");
     }
 
     @Override
-    public void address( SinkEventAttributes attributes )
-    {
-        address();
+    public void time(String datetime, SinkEventAttributes attributes) {
+        startElement("time");
     }
 
     @Override
-    public void blockquote( SinkEventAttributes attributes )
-    {
-        blockquote();
+    public void address(SinkEventAttributes attributes) {
+        startElement("address");
     }
 
     @Override
-    public void division( SinkEventAttributes attributes )
-    {
-        division();
+    public void blockquote(SinkEventAttributes attributes) {
+        startElement("blockquote");
     }
 
     @Override
-    public void verbatim( SinkEventAttributes attributes )
-    {
-        verbatim( false );
+    public void division(SinkEventAttributes attributes) {
+        startElement("division");
     }
 
     @Override
-    public void horizontalRule( SinkEventAttributes attributes )
-    {
-        horizontalRule();
+    public void verbatim(SinkEventAttributes attributes) {
+        startElement("verbatim");
     }
 
     @Override
-    public void anchor( String name, SinkEventAttributes attributes )
-    {
-        anchor( name );
+    public void horizontalRule(SinkEventAttributes attributes) {
+        // nop
     }
 
     @Override
-    public void link( String name, SinkEventAttributes attributes )
-    {
-        link( name );
+    public void anchor(String name, SinkEventAttributes attributes) {
+        startElement("anchor");
     }
 
     @Override
-    public void inline( SinkEventAttributes attributes )
-    {
-        inline();
+    public void link(String name, SinkEventAttributes attributes) {
+        startElement("link");
     }
 
     @Override
-    public void lineBreak( SinkEventAttributes attributes )
-    {
-        lineBreak();
+    public void inline(SinkEventAttributes attributes) {
+        startElement("inline");
     }
 
     @Override
-    public void lineBreakOpportunity( SinkEventAttributes attributes )
-    {
-        lineBreakOpportunity();
+    public void lineBreak(SinkEventAttributes attributes) {
+        // nop
     }
 
     @Override
-    public void text( String text, SinkEventAttributes attributes )
-    {
-        text( text );
+    public void lineBreakOpportunity(SinkEventAttributes attributes) {
+        // nop
     }
 
     @Override
-    public void unknown( String name, Object[] requiredParams, SinkEventAttributes attributes )
-    {
+    public void text(String text, SinkEventAttributes attributes) {
+        // nop
+    }
+
+    @Override
+    public void unknown(String name, Object[] requiredParams, SinkEventAttributes attributes) {
         // ignore
     }
 }

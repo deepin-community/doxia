@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink.impl;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,12 +16,14 @@ package org.apache.maven.doxia.sink.impl;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.sink.impl;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.util.Objects;
 
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.SinkFactory;
@@ -37,9 +37,7 @@ import org.codehaus.plexus.util.WriterFactory;
  * @author Benjamin Bentmann
  * @since 1.1
  */
-public abstract class AbstractTextSinkFactory
-    implements SinkFactory
-{
+public abstract class AbstractTextSinkFactory implements SinkFactory {
     /**
      * Create a text Sink for a given encoding.
      *
@@ -47,52 +45,37 @@ public abstract class AbstractTextSinkFactory
      * @param encoding The character encoding used by the writer.
      * @return a Sink for text output in the given encoding.
      */
-    protected abstract Sink createSink( Writer writer, String encoding );
+    protected abstract Sink createSink(Writer writer, String encoding);
 
     /** {@inheritDoc} */
-    public Sink createSink( File outputDir, String outputName )
-        throws IOException
-    {
-        return createSink( outputDir, outputName, WriterFactory.UTF_8 );
+    public Sink createSink(File outputDir, String outputName) throws IOException {
+        return createSink(outputDir, outputName, WriterFactory.UTF_8);
     }
 
     /** {@inheritDoc} */
-    public Sink createSink( File outputDir, String outputName, String encoding )
-        throws IOException
-    {
-        if ( outputDir == null )
-        {
-            throw new IllegalArgumentException( "outputDir cannot be null." );
-        }
+    public Sink createSink(File outputDir, String outputName, String encoding) throws IOException {
+        Objects.requireNonNull(outputDir, "outputDir cannot be null");
 
-        if ( !outputDir.exists() )
-        {
+        if (!outputDir.exists()) {
             outputDir.mkdirs();
-        }
-        else
-        {
-            if ( !outputDir.isDirectory() )
-            {
-                throw new IllegalArgumentException( "The dir '" + outputDir + "' is not a directory." );
+        } else {
+            if (!outputDir.isDirectory()) {
+                throw new IllegalArgumentException("The dir '" + outputDir + "' is not a directory.");
             }
         }
 
-        Writer writer = WriterFactory.newWriter( new File( outputDir, outputName ), encoding );
+        Writer writer = WriterFactory.newWriter(new File(outputDir, outputName), encoding);
 
-        return createSink( writer, encoding );
+        return createSink(writer, encoding);
     }
 
     /** {@inheritDoc} */
-    public Sink createSink( OutputStream out )
-        throws IOException
-    {
-        return createSink( out, WriterFactory.UTF_8 );
+    public Sink createSink(OutputStream out) throws IOException {
+        return createSink(out, WriterFactory.UTF_8);
     }
 
     /** {@inheritDoc} */
-    public Sink createSink( OutputStream out, String encoding )
-        throws IOException
-    {
-        return createSink( new OutputStreamWriter( out, encoding ), encoding );
+    public Sink createSink(OutputStream out, String encoding) throws IOException {
+        return createSink(new OutputStreamWriter(out, encoding), encoding);
     }
 }

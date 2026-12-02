@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser.manager;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,12 +16,15 @@ package org.apache.maven.doxia.parser.manager;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser.manager;
 
-import org.apache.maven.doxia.parser.Parser;
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.component.annotations.Requirement;
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
 
 import java.util.Map;
+
+import org.apache.maven.doxia.parser.Parser;
 
 /**
  * Simple implementation of the <code>ParserManager</code> interface.
@@ -31,23 +32,19 @@ import java.util.Map;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-@Component( role = ParserManager.class )
-public class DefaultParserManager
-    implements ParserManager
-{
-    @SuppressWarnings( "MismatchedQueryAndUpdateOfCollection" )
-    @Requirement( role = Parser.class )
+@Singleton
+@Named
+public class DefaultParserManager implements ParserManager {
+    @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
+    @Inject
     private Map<String, Parser> parsers;
 
     /** {@inheritDoc} */
-    public Parser getParser( String id )
-        throws ParserNotFoundException
-    {
-        Parser parser = parsers.get( id );
+    public Parser getParser(String id) throws ParserNotFoundException {
+        Parser parser = parsers.get(id);
 
-        if ( parser == null )
-        {
-            throw new ParserNotFoundException( "Cannot find parser with id = " + id );
+        if (parser == null) {
+            throw new ParserNotFoundException("Cannot find parser with id '" + id + "'");
         }
 
         return parser;

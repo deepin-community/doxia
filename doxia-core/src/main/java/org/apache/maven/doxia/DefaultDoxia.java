@@ -1,5 +1,3 @@
-package org.apache.maven.doxia;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,19 +16,19 @@ package org.apache.maven.doxia;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia;
 
-import org.apache.maven.doxia.logging.PlexusLoggerWrapper;
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
+
+import java.io.Reader;
+
 import org.apache.maven.doxia.parser.ParseException;
 import org.apache.maven.doxia.parser.Parser;
 import org.apache.maven.doxia.parser.manager.ParserManager;
 import org.apache.maven.doxia.parser.manager.ParserNotFoundException;
 import org.apache.maven.doxia.sink.Sink;
-
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.component.annotations.Requirement;
-import org.codehaus.plexus.logging.AbstractLogEnabled;
-
-import java.io.Reader;
 
 /**
  * Simple implementation of the Doxia interface:
@@ -39,12 +37,10 @@ import java.io.Reader;
  * @author Jason van Zyl
  * @since 1.0
  */
-@Component( role = Doxia.class )
-public class DefaultDoxia
-    extends AbstractLogEnabled
-    implements Doxia
-{
-    @Requirement
+@Singleton
+@Named
+public class DefaultDoxia implements Doxia {
+    @Inject
     private ParserManager parserManager;
 
     // ----------------------------------------------------------------------
@@ -54,28 +50,21 @@ public class DefaultDoxia
     // ----------------------------------------------------------------------
 
     /** {@inheritDoc} */
-    public void parse( Reader source, String parserId, Sink sink )
-        throws ParserNotFoundException, ParseException
-    {
-        this.parse( source, parserId, sink, null );
+    public void parse(Reader source, String parserId, Sink sink) throws ParserNotFoundException, ParseException {
+        this.parse(source, parserId, sink, null);
     }
 
     /** {@inheritDoc} */
     @Override
-    public void parse( Reader source, String parserId, Sink sink, String reference )
-        throws ParserNotFoundException, ParseException
-    {
-        Parser parser = parserManager.getParser( parserId );
+    public void parse(Reader source, String parserId, Sink sink, String reference)
+            throws ParserNotFoundException, ParseException {
+        Parser parser = parserManager.getParser(parserId);
 
-        parser.enableLogging( new PlexusLoggerWrapper( getLogger() ) );
-
-        parser.parse( source, sink, reference );
+        parser.parse(source, sink, reference);
     }
 
     /** {@inheritDoc} */
-    public Parser getParser( String parserId )
-        throws ParserNotFoundException
-    {
-        return parserManager.getParser( parserId );
+    public Parser getParser(String parserId) throws ParserNotFoundException {
+        return parserManager.getParser(parserId);
     }
 }

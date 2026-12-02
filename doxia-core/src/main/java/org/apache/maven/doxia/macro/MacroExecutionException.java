@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.macro;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro;
 
 /**
  * Wrap an exception that occurs during the execution of a Doxia macro.
@@ -25,11 +24,20 @@ package org.apache.maven.doxia.macro;
  * @author <a href="mailto:brett@apache.org">Brett Porter</a>
  * @since 1.0
  */
-public class MacroExecutionException
-    extends Exception
-{
+public class MacroExecutionException extends Exception {
     /** serialVersionUID */
     static final long serialVersionUID = -6314856898570018814L;
+
+    /**
+     * Construct a new <code>MacroExecutionException</code> with the specified cause.
+     *
+     * @param cause the cause. This can be retrieved later by the
+     * <code>Throwable.getCause()</code> method. (A null value is permitted, and indicates
+     * that the cause is nonexistent or unknown.)
+     */
+    public MacroExecutionException(Throwable cause) {
+        super(cause);
+    }
 
     /**
      * Construct a new <code>MacroExecutionException</code> with the specified detail message.
@@ -37,9 +45,8 @@ public class MacroExecutionException
      * @param message The detailed message.
      * This can later be retrieved by the <code>Throwable.getMessage()</code> method.
      */
-    public MacroExecutionException( String message )
-    {
-        super( message );
+    public MacroExecutionException(String message) {
+        super(message);
     }
 
     /**
@@ -52,8 +59,7 @@ public class MacroExecutionException
      * <code>Throwable.getCause()</code> method. (A null value is permitted, and indicates
      * that the cause is nonexistent or unknown.)
      */
-    public MacroExecutionException( String message, Throwable cause )
-    {
-        super( message, cause );
+    public MacroExecutionException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

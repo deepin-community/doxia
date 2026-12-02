@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro.manager;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.macro.manager;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro.manager;
 
 /**
  * Encapsulate an exception that indicates that a Macro
@@ -26,9 +25,7 @@ package org.apache.maven.doxia.macro.manager;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-public class MacroNotFoundException
-    extends Exception
-{
+public class MacroNotFoundException extends Exception {
     /** serialVersionUID */
     static final long serialVersionUID = 295967936746221567L;
 
@@ -38,22 +35,20 @@ public class MacroNotFoundException
      * @param message The detailed message.
      * This can later be retrieved by the Throwable.getMessage() method.
      */
-    public MacroNotFoundException( String message )
-    {
-        super( message );
+    public MacroNotFoundException(String message) {
+        super(message);
     }
 
     /**
      * Constructs a new MacroNotFoundException with the specified cause.
-     * The error message is (cause == null ? null : cause.toString() ).
+     * The error message is (cause == null ? null : cause.toString()).
      *
      * @param cause the cause. This can be retrieved later by the
      * Throwable.getCause() method. (A null value is permitted, and indicates
      * that the cause is nonexistent or unknown.)
      */
-    public MacroNotFoundException( Throwable cause )
-    {
-        super( cause );
+    public MacroNotFoundException(Throwable cause) {
+        super(cause);
     }
 
     /**
@@ -66,8 +61,7 @@ public class MacroNotFoundException
      * Throwable.getCause() method. (A null value is permitted, and indicates
      * that the cause is nonexistent or unknown.)
      */
-    public MacroNotFoundException( String message, Throwable cause )
-    {
-        super( message, cause );
+    public MacroNotFoundException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

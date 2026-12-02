@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.sink;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,8 +16,7 @@ package org.apache.maven.doxia.sink;
  * specific language governing permissions and limitations
  * under the License.
  */
-
-import org.apache.maven.doxia.logging.LogEnabled;
+package org.apache.maven.doxia.sink;
 
 /**
  * A <i>Sink</i> consumes Doxia events to produce a resultant output format
@@ -55,11 +52,7 @@ import org.apache.maven.doxia.logging.LogEnabled;
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton</a>
  * @author ltheussl
  */
-public interface Sink
-    extends LogEnabled
-{
-    /** The Plexus Sink Role. */
-    String ROLE = Sink.class.getName();
+public interface Sink extends AutoCloseable {
 
     /**
      * A numbering to handle a number list.
@@ -122,8 +115,9 @@ public interface Sink
     int SECTION_LEVEL_5 = 5;
 
     /**
-     * A level 5 section (sub-sub-sub-subsection).
+     * A level 6 section.
      * @see #section(int,SinkEventAttributes)
+     * @since 2.0.0
      */
     int SECTION_LEVEL_6 = 6;
 
@@ -146,7 +140,7 @@ public interface Sink
     int JUSTIFY_RIGHT = 2;
 
     /**
-     * Starts the head element.
+     * Starts the head element. Shortcut for {@link #head(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #head(SinkEventAttributes)
      */
@@ -168,15 +162,15 @@ public interface Sink
      *   sink.head();
      *
      *   sink.title();
-     *   sink.text( "Title" );
+     *   sink.text("Title");
      *   sink.title_();
      *
      *   sink.author();
-     *   sink.text( "Author" );
+     *   sink.text("Author");
      *   sink.author_();
      *
      *   sink.date();
-     *   sink.text( "Date" );
+     *   sink.text("Date");
      *   sink.date_();
      *
      *   sink.head_();
@@ -196,7 +190,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void head( SinkEventAttributes attributes );
+    void head(SinkEventAttributes attributes);
 
     /**
      * Ends the head element.
@@ -204,7 +198,7 @@ public interface Sink
     void head_();
 
     /**
-     * Starts the title element.
+     * Starts the title element. Shortcut for {@link #title(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #title(SinkEventAttributes)
      */
@@ -221,7 +215,7 @@ public interface Sink
      * @since 1.1
      * @see #head(SinkEventAttributes)
      */
-    void title( SinkEventAttributes attributes );
+    void title(SinkEventAttributes attributes);
 
     /**
      * Ends the title element.
@@ -229,7 +223,7 @@ public interface Sink
     void title_();
 
     /**
-     * Starts an author element.
+     * Starts an author element. Shortcut for {@link #author(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #author(SinkEventAttributes)
      */
@@ -246,7 +240,7 @@ public interface Sink
      * @since 1.1
      * @see #head(SinkEventAttributes)
      */
-    void author( SinkEventAttributes attributes );
+    void author(SinkEventAttributes attributes);
 
     /**
      * Ends an author element.
@@ -254,7 +248,7 @@ public interface Sink
     void author_();
 
     /**
-     * Starts the date element.
+     * Starts the date element. Shortcut for {@link #date(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #date(SinkEventAttributes)
      */
@@ -284,7 +278,7 @@ public interface Sink
      * @since 1.1
      * @see #head(SinkEventAttributes)
      */
-    void date( SinkEventAttributes attributes );
+    void date(SinkEventAttributes attributes);
 
     /**
      * Ends the date element.
@@ -292,7 +286,7 @@ public interface Sink
     void date_();
 
     /**
-     * Starts the body of a document.
+     * Starts the body of a document. Shortcut for {@link #body(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #body(SinkEventAttributes)
      */
@@ -309,7 +303,7 @@ public interface Sink
      * @since 1.1
      * @see #head(SinkEventAttributes)
      */
-    void body( SinkEventAttributes attributes );
+    void body(SinkEventAttributes attributes);
 
     /**
      * Ends the body element.
@@ -317,7 +311,7 @@ public interface Sink
     void body_();
 
     /**
-     * Starts an article within a document.
+     * Starts an article within a document. Shortcut for {@link #article(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #article(SinkEventAttributes)
      */
@@ -333,7 +327,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void article( SinkEventAttributes attributes );
+    void article(SinkEventAttributes attributes);
 
     /**
      * Ends the article element.
@@ -341,7 +335,7 @@ public interface Sink
     void article_();
 
     /**
-     * Starts a navigation section within a document.
+     * Starts a navigation section within a document. Shortcut for {@link #navigation(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #navigation(SinkEventAttributes)
      */
@@ -358,7 +352,7 @@ public interface Sink
      * @since 2.0
      * @see #navigation(SinkEventAttributes)
      */
-    void navigation( SinkEventAttributes attributes );
+    void navigation(SinkEventAttributes attributes);
 
     /**
      * Ends the navigation element.
@@ -366,7 +360,7 @@ public interface Sink
     void navigation_();
 
     /**
-     * Starts a sidebar section within a document.
+     * Starts a sidebar section within a document. Shortcut for {@link #sidebar(SinkEventAttributes)} with first argument being {@code null}.
      *
      * @see #sidebar(SinkEventAttributes)
      */
@@ -382,7 +376,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void sidebar( SinkEventAttributes attributes );
+    void sidebar(SinkEventAttributes attributes);
 
     /**
      * Ends the sidebar element.
@@ -390,173 +384,194 @@ public interface Sink
     void sidebar_();
 
     /**
-     * Starts a title heading element.
+     * Starts a title heading element. Shortcut for {@link #sectionTitle(int, SinkEventAttributes)} with first argument being {@code 0} and second argument being {@code null}.
      */
     void sectionTitle();
 
     /**
-     * Ends a title heading element.
+     * Ends a title heading element. Shortcut for {@link #sectionTitle_(int)} with argument being {@code 0}.
      */
     void sectionTitle_();
 
     /**
-     * Starts a first heading element which contains the topic of the section.
+     * Starts a first heading element which contains the topic of the section. Shortcut for {@link #section(int, SinkEventAttributes)} with first argument being {@code 1} and second argument being {@code null}.
      *
      * @see #section(int,SinkEventAttributes)
      */
     void section1();
 
     /**
-     * Ends a first heading element.
+     * Ends a first heading element. Shortcut for {@link #section_(int)} with argument being {@code 1}.
      */
     void section1_();
 
     /**
      * Starts a first title heading element. This element is optional, but if it exists,
      * it has to be contained, and be the first element, within a {@link #section1()} element.
+     * <p>
+     * Shortcut for {@link #sectionTitle(int, SinkEventAttributes)} with first argument being {@code 1} and second argument being {@code null}.
      *
      * @see #sectionTitle(int,SinkEventAttributes)
      */
     void sectionTitle1();
 
     /**
-     * Ends a first title heading element.
+     * Ends a first title heading element. Shortcut for {@link #sectionTitle_(int)} with argument being {@code 1}.
      */
     void sectionTitle1_();
 
     /**
      * Starts a second heading element which contains the topic of the section.
      * This has to be contained within a {@link #section1()} element.
+     * <p>
+     * Shortcut for {@link #section(int, SinkEventAttributes)} with first argument being {@code 2} and second argument being {@code null}.
      *
      * @see #section(int,SinkEventAttributes)
      */
     void section2();
 
     /**
-     * Ends a second heading element.
+     * Ends a second heading element. Shortcut for {@link #section_(int)} with argument being {@code 2}.
      */
     void section2_();
 
     /**
      * Starts a second title heading element. This element is optional, but if it exists,
      * it has to be contained, and be the first element, within a {@link #section2()} element.
-     *
+     * <p>
+     * Shortcut for {@link #sectionTitle(int, SinkEventAttributes)} with first argument being {@code 2} and second argument being {@code null}.
      * @see #sectionTitle(int,SinkEventAttributes)
      */
     void sectionTitle2();
 
     /**
-     * Ends a second title heading element.
+     * Ends a second title heading element. Shortcut for {@link #sectionTitle_(int)} with argument being {@code 2}.
      */
     void sectionTitle2_();
 
     /**
      * Starts a third heading element which contains the topic of the section.
      * This has to be contained within a {@link #section2()} element.
+     * <p>
+     * Shortcut for {@link #section(int, SinkEventAttributes)} with first argument being {@code 3} and second argument being {@code null}.
      *
      * @see #section(int,SinkEventAttributes)
      */
     void section3();
 
     /**
-     * Ends a third heading element.
+     * Ends a third heading element. Shortcut for {@link #section_(int)} with argument being {@code 3}.
      */
     void section3_();
 
     /**
      * Starts a third title heading element. This element is optional, but if it exists,
      * it has to be contained, and be the first element, within a {@link #section3()} element.
-     *
+     * <p>
+     * Shortcut for {@link #sectionTitle(int, SinkEventAttributes)} with first argument being {@code 3} and second argument being {@code null}.
      * @see #sectionTitle(int,SinkEventAttributes)
      */
     void sectionTitle3();
 
     /**
-     * Ends a third title heading element.
+     * Ends a third title heading element. Shortcut for {@link #sectionTitle_(int)} with argument being {@code 3}.
      */
     void sectionTitle3_();
 
     /**
      * Starts a 4th heading element which contains the topic of the section.
      * This has to be contained within a {@link #section3()} element.
+     * <p>
+     * Shortcut for {@link #section(int, SinkEventAttributes)} with first argument being {@code 4} and second argument being {@code null}.
      *
      * @see #section(int,SinkEventAttributes)
      */
     void section4();
 
     /**
-     * Ends a 4th heading element.
+     * Ends a 4th heading element. Shortcut for {@link #section_(int)} with argument being {@code 4}.
      */
     void section4_();
 
     /**
      * Starts a 4th title heading element. This element is optional, but if it exists,
      * it has to be contained, and be the first element, within a {@link #section4()} element.
+     * <p>
+     * Shortcut for {@link #sectionTitle(int, SinkEventAttributes)} with first argument being {@code 4} and second argument being {@code null}.
      *
      * @see #sectionTitle(int,SinkEventAttributes)
      */
     void sectionTitle4();
 
     /**
-     * Ends a 4th title heading element.
+     * Ends a 4th title heading element. Shortcut for {@link #sectionTitle_(int)} with argument being {@code 4}.
      */
     void sectionTitle4_();
 
     /**
      * Starts a 5th heading element which contains the topic of the section.
-     * This has to be contained within a {@link #section4()} element.
+     * This has to be contained within a {@link #section5()} element.
+     * <p>
+     * Shortcut for {@link #section(int, SinkEventAttributes)} with first argument being {@code 5} and second argument being {@code null}.
      *
      * @see #section(int,SinkEventAttributes)
      */
     void section5();
 
     /**
-     * Ends a 5th heading element.
+     * Ends a 5th heading element. Shortcut for {@link #section_(int)} with argument being {@code 5}.
      */
     void section5_();
 
     /**
      * Starts a 5th title heading element. This element is optional, but if it exists,
      * it has to be contained, and be the first element, within a {@link #section5()} element.
+     * <p>
+     * Shortcut for {@link #sectionTitle(int, SinkEventAttributes)} with first argument being {@code 5} and second argument being {@code null}.
      *
      * @see #sectionTitle(int,SinkEventAttributes)
      */
     void sectionTitle5();
 
     /**
-     * Ends a 5th title heading element.
+     * Ends a 5th title heading element. Shortcut for {@link #sectionTitle_(int)} with argument being {@code 5}.
+     * @since 2.0.0
      */
     void sectionTitle5_();
 
     /**
      * Starts a 6th heading element which contains the topic of the section.
-     * This has to be contained within a {@link #section5()} element.
+     * This has to be contained within a {@link #section6()} element.
+     * <p>
+     * Shortcut for {@link #section(int, SinkEventAttributes)} with first argument being {@code 6} and second argument being {@code null}.
      *
      * @see #section(int,SinkEventAttributes)
-     * @since 1.7
+     * @since 2.0.0
      */
     void section6();
 
     /**
-     * Ends a 6th heading element.
+     * Ends a 6th heading element. Shortcut for {@link #section_(int)} with argument being {@code 6}.
      *
-     * @since 1.7
+     * @since 2.0.0
      */
     void section6_();
 
     /**
      * Starts a 6th title heading element. This element is optional, but if it exists,
-     * it has to be contained, and be the first element, within a {@link #section6()} element.
+     * it has to be contained, and be the first element, within a {@link #section5()} element.
+     * <p>
+     * Shortcut for {@link #sectionTitle(int, SinkEventAttributes)} with first argument being {@code 6} and second argument being {@code null}.
      *
      * @see #sectionTitle(int,SinkEventAttributes)
-     * @since 1.7
+     * @since 2.0.0
      */
     void sectionTitle6();
 
     /**
-     * Ends a 6th title heading element.
+     * Ends a 6th title heading element. Shortcut for {@link #sectionTitle_(int)} with argument being {@code 6}.
      *
-     * @since 1.7
+     * @since 2.0.0
      */
     void sectionTitle6_();
 
@@ -570,19 +585,19 @@ public interface Sink
      *   Supported attributes are the {@link SinkEventAttributes base attributes}.
      * </p>
      *
-     * @param level the section level.
+     * @param level the section level (must be a value between {@value #SECTION_LEVEL_1} and {@value #SECTION_LEVEL_6}).
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void section( int level, SinkEventAttributes attributes );
+    void section(int level, SinkEventAttributes attributes);
 
     /**
      * Ends a section at the given level.
      *
-     * @param level the section level.
+     * @param level the section level (must be a value between {@value #SECTION_LEVEL_1} and {@value #SECTION_LEVEL_6}).
      * @since 1.1
      */
-    void section_( int level );
+    void section_(int level);
 
     /**
      * Start a new section title at the given level.
@@ -605,22 +620,22 @@ public interface Sink
      *   {@link SinkEventAttributes#ALIGN ALIGN}.
      * </p>
      *
-     * @param level the section title level.
+     * @param level the section title level (must be a value between {@value #SECTION_LEVEL_1} and {@value #SECTION_LEVEL_6}).
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void sectionTitle( int level, SinkEventAttributes attributes );
+    void sectionTitle(int level, SinkEventAttributes attributes);
 
     /**
      * Ends a section title at the given level.
      *
-     * @param level the section title level.
+     * @param level the section title level (must be a value between {@value #SECTION_LEVEL_1} and {@value #SECTION_LEVEL_6}).
      * @since 1.1
      */
-    void sectionTitle_( int level );
+    void sectionTitle_(int level);
 
     /**
-     * Start a new header within the section or body.
+     * Start a new header within the section or body. Shortcut for {@link #header(SinkEventAttributes)} with argument being {@code null}.
      */
     void header();
 
@@ -634,7 +649,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void header( SinkEventAttributes attributes );
+    void header(SinkEventAttributes attributes);
 
     /**
      * Ends a header element.
@@ -644,6 +659,7 @@ public interface Sink
     /**
      * Start the main content section between the header and the
      * footer within the sections and/or body.
+     * Shortcut for {@link #content(SinkEventAttributes)} with argument being {@code null}.
      */
     void content();
 
@@ -658,7 +674,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void content( SinkEventAttributes attributes );
+    void content(SinkEventAttributes attributes);
 
     /**
      * Ends a main content section.
@@ -666,7 +682,7 @@ public interface Sink
     void content_();
 
     /**
-     * Start a new footer within the section or body.
+     * Start a new footer within the section or body. Shortcut for {@link #footer(SinkEventAttributes)} with argument being {@code null}.
      */
     void footer();
 
@@ -680,7 +696,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void footer( SinkEventAttributes attributes );
+    void footer(SinkEventAttributes attributes);
 
     /**
      * Ends a footer element.
@@ -688,7 +704,7 @@ public interface Sink
     void footer_();
 
     /**
-     * Starts an unordered list element.
+     * Starts an unordered list element. Shortcut for {@link #list(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #list(SinkEventAttributes)
      */
@@ -704,7 +720,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void list( SinkEventAttributes attributes );
+    void list(SinkEventAttributes attributes);
 
     /**
      * Ends an unordered list element.
@@ -712,7 +728,7 @@ public interface Sink
     void list_();
 
     /**
-     * Starts a list item element within an unordered list.
+     * Starts a list item element within an unordered list. Shortcut for {@link #listItem(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #listItem(SinkEventAttributes)
      */
@@ -728,7 +744,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void listItem( SinkEventAttributes attributes );
+    void listItem(SinkEventAttributes attributes);
 
     /**
      * Ends a list item element within an unordered list.
@@ -736,12 +752,12 @@ public interface Sink
     void listItem_();
 
     /**
-     * Starts an ordered list element.
+     * Starts an ordered list element. Shortcut for {@link #numberedList(int, SinkEventAttributes)} with first argument being {@code numbering} and second argument being {@code null}.
      *
      * @param numbering the numbering style.
      * @see #numberedList(int,SinkEventAttributes)
      */
-    void numberedList( int numbering );
+    void numberedList(int numbering);
 
     /**
      * Starts an ordered list element.
@@ -759,7 +775,7 @@ public interface Sink
      * @see #NUMBERING_UPPER_ALPHA
      * @see #NUMBERING_UPPER_ROMAN
      */
-    void numberedList( int numbering, SinkEventAttributes attributes );
+    void numberedList(int numbering, SinkEventAttributes attributes);
 
     /**
      * Ends an ordered list element.
@@ -767,7 +783,7 @@ public interface Sink
     void numberedList_();
 
     /**
-     * Starts a list item element within an ordered list.
+     * Starts a list item element within an ordered list. Shortcut for {@link #numberedListItem(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #numberedListItem(SinkEventAttributes)
      */
@@ -783,7 +799,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void numberedListItem( SinkEventAttributes attributes );
+    void numberedListItem(SinkEventAttributes attributes);
 
     /**
      * Ends a list item element within an ordered list.
@@ -791,7 +807,7 @@ public interface Sink
     void numberedListItem_();
 
     /**
-     * Starts a definition list element.
+     * Starts a definition list element. Shortcut for {@link #definitionList(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #definitionList(SinkEventAttributes)
      */
@@ -807,7 +823,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void definitionList( SinkEventAttributes attributes );
+    void definitionList(SinkEventAttributes attributes);
 
     /**
      * Ends a definition list element.
@@ -815,7 +831,7 @@ public interface Sink
     void definitionList_();
 
     /**
-     * Starts a list item element within a definition list.
+     * Starts a list item element within a definition list. Shortcut for {@link #definitionListItem(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #definitionListItem(SinkEventAttributes)
      */
@@ -835,7 +851,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void definitionListItem( SinkEventAttributes attributes );
+    void definitionListItem(SinkEventAttributes attributes);
 
     /**
      * Ends a list item element within a definition list.
@@ -843,7 +859,7 @@ public interface Sink
     void definitionListItem_();
 
     /**
-     * Starts a definition element within a definition list.
+     * Starts a definition element within a definition list. Shortcut for {@link #definition(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #definition(SinkEventAttributes)
      */
@@ -859,7 +875,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void definition( SinkEventAttributes attributes );
+    void definition(SinkEventAttributes attributes);
 
     /**
      * Ends a definition element within a definition list.
@@ -867,7 +883,7 @@ public interface Sink
     void definition_();
 
     /**
-     * Starts a definition term element within a definition list.
+     * Starts a definition term element within a definition list. Shortcut for {@link #definedTerm(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #definedTerm(SinkEventAttributes)
      */
@@ -883,7 +899,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void definedTerm( SinkEventAttributes attributes );
+    void definedTerm(SinkEventAttributes attributes);
 
     /**
      * Ends a definition term element within a definition list.
@@ -891,7 +907,7 @@ public interface Sink
     void definedTerm_();
 
     /**
-     * Starts a basic image embedding element.
+     * Starts a basic image embedding element. Shortcut for {@link #figure(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #figure(SinkEventAttributes)
      */
@@ -906,10 +922,10 @@ public interface Sink
      * <pre>
      *   sink.figure();
      *
-     *   sink.figureGraphics( "figure.png" );
+     *   sink.figureGraphics("figure.png");
      *
      *   sink.figureCaption();
-     *   sink.text( "Figure caption",);
+     *   sink.text("Figure caption",);
      *   sink.figureCaption_();
      *
      *   sink.figure_();
@@ -936,7 +952,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void figure( SinkEventAttributes attributes );
+    void figure(SinkEventAttributes attributes);
 
     /**
      * Ends a basic image embedding element.
@@ -944,7 +960,7 @@ public interface Sink
     void figure_();
 
     /**
-     * Starts a caption of an image element.
+     * Starts a caption of an image element. Shortcut for {@link #figureCaption(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #figureCaption(SinkEventAttributes)
      */
@@ -961,7 +977,7 @@ public interface Sink
      * @since 1.1
      * @see #figure(SinkEventAttributes)
      */
-    void figureCaption( SinkEventAttributes attributes );
+    void figureCaption(SinkEventAttributes attributes);
 
     /**
      * Ends a caption of an image.
@@ -969,11 +985,11 @@ public interface Sink
     void figureCaption_();
 
     /**
-     * Adding a source of a graphic.
+     * Adds a graphic element. Shortcut for {@link #figureGraphics(String, SinkEventAttributes)} with first argument being {@code src} and second argument being {@code null}.
      *
-     * @param name the source
+     * @param src the source
      */
-    void figureGraphics( String name );
+    void figureGraphics(String src);
 
     /**
      * Adds a graphic element.
@@ -1002,10 +1018,10 @@ public interface Sink
      * @since 1.1
      * @see #figure(SinkEventAttributes)
      */
-    void figureGraphics( String src, SinkEventAttributes attributes );
+    void figureGraphics(String src, SinkEventAttributes attributes);
 
     /**
-     * Starts a table element for marking up tabular information in a document.
+     * Starts a table element for marking up tabular information in a document. Shortcut for {@link #table(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #table(SinkEventAttributes)
      */
@@ -1020,21 +1036,21 @@ public interface Sink
      * <pre>
      *   sink.table();
      *
-     *   sink.tableRows( justify, true );
+     *   sink.tableRows(justify, true);
      *
      *   sink.tableRow();
      *   sink.tableCell();
-     *   sink.text( "cell 1,1" );
+     *   sink.text("cell 1,1");
      *   sink.tableCell_();
      *   sink.tableCell();
-     *   sink.text( "cell 1,2" );
+     *   sink.text("cell 1,2");
      *   sink.tableCell_();
      *   sink.tableRow_();
      *
      *   sink.tableRows_();
      *
      *   sink.tableCaption();
-     *   sink.text( "Table caption" );
+     *   sink.text("Table caption");
      *   sink.tableCaption_();
      *
      *   sink.table_();
@@ -1063,12 +1079,19 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void table( SinkEventAttributes attributes );
+    void table(SinkEventAttributes attributes);
 
     /**
      * Ends a table element.
      */
     void table_();
+
+    /**
+     * Starts an element that contains rows of table data. Shortcut for {@link #tableRows(int[], boolean)} with first argument being {@code null} and second being {@code false}.
+     *
+     * @see #tableRows(int[], boolean)
+     */
+    void tableRows();
 
     /**
      * Starts an element that contains rows of table data.
@@ -1084,7 +1107,7 @@ public interface Sink
      * @see #JUSTIFY_LEFT
      * @see #JUSTIFY_RIGHT
      */
-    void tableRows( int[] justification, boolean grid );
+    void tableRows(int[] justification, boolean grid);
 
     /**
      * Ends an element that contains rows of table data.
@@ -1092,7 +1115,7 @@ public interface Sink
     void tableRows_();
 
     /**
-     * Starts a row element which acts as a container for a row of table cells.
+     * Starts a row element which acts as a container for a row of table cells. Shortcut for {@link #tableRow(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #tableRow(SinkEventAttributes)
      */
@@ -1112,7 +1135,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void tableRow( SinkEventAttributes attributes );
+    void tableRow(SinkEventAttributes attributes);
 
     /**
      * Ends a row element.
@@ -1120,19 +1143,11 @@ public interface Sink
     void tableRow_();
 
     /**
-     * Starts a cell element which defines a cell that contains data.
+     * Starts a cell element which defines a cell that contains data. Shortcut for {@link #tableCell(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #tableCell(SinkEventAttributes)
      */
     void tableCell();
-
-    /**
-     * Starts a cell element which defines a cell that contains data.
-     *
-     * @param width the size of the cell.
-     * @deprecated Use #tableCell(SinkEventAttributes) instead.
-     */
-    void tableCell( String width );
 
     /**
      * Starts a table cell.
@@ -1152,7 +1167,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void tableCell( SinkEventAttributes attributes );
+    void tableCell(SinkEventAttributes attributes);
 
     /**
      * Ends a cell element.
@@ -1160,19 +1175,11 @@ public interface Sink
     void tableCell_();
 
     /**
-     * Starts a cell element which defines a cell that contains header information.
+     * Starts a cell element which defines a cell that contains header information. Shortcut for {@link #tableHeaderCell(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #tableHeaderCell(SinkEventAttributes)
      */
     void tableHeaderCell();
-
-    /**
-     * Starts a cell element which defines a cell that contains header information.
-     *
-     * @param width the size of the header cell.
-     * @deprecated Use #tableHeaderCell(SinkEventAttributes) instead.
-     */
-    void tableHeaderCell( String width );
 
     /**
      * Starts a table header cell.
@@ -1184,7 +1191,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void tableHeaderCell( SinkEventAttributes attributes );
+    void tableHeaderCell(SinkEventAttributes attributes);
 
     /**
      * Ends a cell header element.
@@ -1192,7 +1199,7 @@ public interface Sink
     void tableHeaderCell_();
 
     /**
-     * Starts a caption element of a table.
+     * Starts a caption element of a table. Shortcut for {@link #tableCaption(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #tableCaption(SinkEventAttributes)
      */
@@ -1216,7 +1223,7 @@ public interface Sink
      * @since 1.1
      * @see #table(SinkEventAttributes)
      */
-    void tableCaption( SinkEventAttributes attributes );
+    void tableCaption(SinkEventAttributes attributes);
 
     /**
      * Ends a caption element of a table.
@@ -1224,7 +1231,7 @@ public interface Sink
     void tableCaption_();
 
     /**
-     * Starts an element which represents a paragraph.
+     * Starts an element which represents a paragraph. Shortcut for {@link #paragraph(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #paragraph(SinkEventAttributes)
      */
@@ -1241,7 +1248,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void paragraph( SinkEventAttributes attributes );
+    void paragraph(SinkEventAttributes attributes);
 
     /**
      * Ends a paragraph element.
@@ -1249,12 +1256,12 @@ public interface Sink
     void paragraph_();
 
     /**
-     * Starts a data element which groups together other elements representing microformats.
+     * Starts a data element which groups together other elements representing microformats. Shortcut for {@link #data(String, SinkEventAttributes)} with first argument being {code value} and second argument being {@code null}.
      *
      * @see #data(String, SinkEventAttributes)
      * @param value a {@link java.lang.String} object.
      */
-    void data( String value );
+    void data(String value);
 
     /**
      * Starts a data element which groups together other elements representing microformats.
@@ -1268,7 +1275,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void data( String value, SinkEventAttributes attributes );
+    void data(String value, SinkEventAttributes attributes);
 
     /**
      * Ends an data element.
@@ -1276,11 +1283,11 @@ public interface Sink
     void data_();
 
     /**
-     * Starts a time element which groups together other elements representing a time.
+     * Starts a time element which groups together other elements representing a time. Shortcut for {@link #time(String, SinkEventAttributes)} with first argument being {code datetime} and second argument being {@code null}.
      *
      * @see #time(String, SinkEventAttributes)
      */
-    void time( String datetime );
+    void time(String datetime);
 
     /**
      * Starts a time element which groups together other elements representing a time.
@@ -1294,7 +1301,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void time( String datetime, SinkEventAttributes attributes );
+    void time(String datetime, SinkEventAttributes attributes);
 
     /**
      * Ends a time element.
@@ -1302,7 +1309,7 @@ public interface Sink
     void time_();
 
     /**
-     * Starts an address element.
+     * Starts an address element. Shortcut for {@link #address(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #address(SinkEventAttributes)
      */
@@ -1314,7 +1321,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void address( SinkEventAttributes attributes );
+    void address(SinkEventAttributes attributes);
 
     /**
      * Ends an address element.
@@ -1322,7 +1329,7 @@ public interface Sink
     void address_();
 
     /**
-     * Starts a blockquote element.
+     * Starts a blockquote element. Shortcut for {@link #blockquote(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #blockquote(SinkEventAttributes)
      */
@@ -1338,7 +1345,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void blockquote( SinkEventAttributes attributes );
+    void blockquote(SinkEventAttributes attributes);
 
     /**
      * Ends an blockquote element.
@@ -1346,7 +1353,7 @@ public interface Sink
     void blockquote_();
 
     /**
-     * Starts a division element grouping together other elements.
+     * Starts a division element grouping together other elements. Shortcut for {@link #division(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #division(SinkEventAttributes)
      */
@@ -1363,7 +1370,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void division( SinkEventAttributes attributes );
+    void division(SinkEventAttributes attributes);
 
     /**
      * Ends a division element.
@@ -1371,12 +1378,11 @@ public interface Sink
     void division_();
 
     /**
-     * Starts an element which indicates that whitespace in the enclosed text has semantic relevance.
+     * Starts a verbatim block, ie a block where whitespace has semantic relevance. Shortcut for {@link #verbatim(SinkEventAttributes)} with argument being {@code null}.
      *
-     * @param boxed true to add a box, false otherwise
-     * @deprecated Use #verbatim(SinkEventAttributes) instead.
+     * @see #verbatim(SinkEventAttributes)
      */
-    void verbatim( boolean boxed );
+    void verbatim();
 
     /**
      * Starts a verbatim block, ie a block where whitespace has semantic relevance.
@@ -1396,14 +1402,14 @@ public interface Sink
      *   Supported attributes are the {@link SinkEventAttributes base attributes} plus:
      * </p>
      * <blockquote>
-     *   {@link SinkEventAttributes#DECORATION DECORATION} (value: "boxed"),
+     *   {@link SinkEventAttributes#DECORATION DECORATION} (values: "source"),
      *   {@link SinkEventAttributes#ALIGN ALIGN}, {@link SinkEventAttributes#WIDTH WIDTH}.
      * </blockquote>
      *
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void verbatim( SinkEventAttributes attributes );
+    void verbatim(SinkEventAttributes attributes);
 
     /**
      * Ends a verbatim element.
@@ -1411,7 +1417,7 @@ public interface Sink
     void verbatim_();
 
     /**
-     * Adding a separator of sections from a text to each other.
+     * Adding a separator of sections from a text to each other. Shortcut for {@link #horizontalRule(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #horizontalRule(SinkEventAttributes)
      */
@@ -1431,7 +1437,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void horizontalRule( SinkEventAttributes attributes );
+    void horizontalRule(SinkEventAttributes attributes);
 
     /**
      * Adding a new page separator.
@@ -1439,12 +1445,12 @@ public interface Sink
     void pageBreak();
 
     /**
-     * Starts an element which defines an anchor.
+     * Starts an element which defines an anchor. Shortcut for {@link #anchor(String, SinkEventAttributes)} with first argument being {@code name} and second argument being {@code null}.
      *
      * @param name the name of the anchor.
      * @see #anchor(String,SinkEventAttributes)
      */
-    void anchor( String name );
+    void anchor(String name);
 
     /**
      * Starts an element which defines an anchor.
@@ -1469,7 +1475,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void anchor( String name, SinkEventAttributes attributes );
+    void anchor(String name, SinkEventAttributes attributes);
 
     /**
      * Ends an anchor element.
@@ -1477,20 +1483,22 @@ public interface Sink
     void anchor_();
 
     /**
-     * Starts an element which defines a link.
+     * Starts an element which defines a link. Shortcut for {@link #link(String, SinkEventAttributes)} with first argument being {@code name} and second argument being {@code null}.
      *
      * @param name the name of the link.
      * @see #link(String,SinkEventAttributes)
      */
-    void link( String name );
+    void link(String name);
 
     /**
      * Starts a link.
      *
      * <p>
-     *   The <code>name</code> parameter has to be a valid html <code>href</code>
-     *   parameter, ie for internal links (links to an anchor within the same source
+     *   The <code>name</code> parameter has to be a valid URI according to
+     *   <a href="https://datatracker.ietf.org/doc/html/rfc3986">RFC 3986</a>,
+     *   i.e. for internal links (links to an anchor within the same source
      *   document), <code>name</code> should start with the character "#".
+     *   This also implies that all unsafe characters are already encoded.
      * </p>
      * <p>
      *   Supported attributes are the {@link SinkEventAttributes base attributes} plus:
@@ -1510,8 +1518,9 @@ public interface Sink
      * @param name the name of the link.
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
+     * @see java.net.URI#toASCIIString()
      */
-    void link( String name, SinkEventAttributes attributes );
+    void link(String name, SinkEventAttributes attributes);
 
     /**
      * Ends a link element.
@@ -1519,7 +1528,7 @@ public interface Sink
     void link_();
 
     /**
-     * Starts an inline element.
+     * Starts an inline element. Shortcut for {@link #inline(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #inline(SinkEventAttributes)
      */
@@ -1548,7 +1557,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void inline( SinkEventAttributes attributes );
+    void inline(SinkEventAttributes attributes);
 
     /**
      * Ends an inline element.
@@ -1604,7 +1613,7 @@ public interface Sink
     void monospaced_();
 
     /**
-     * Adds a line break.
+     * Adds a line break. Shortcut for {@link #lineBreak(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #lineBreak(SinkEventAttributes)
      */
@@ -1624,10 +1633,10 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void lineBreak( SinkEventAttributes attributes );
+    void lineBreak(SinkEventAttributes attributes);
 
     /**
-     * Adds a line break opportunity.
+     * Adds a line break opportunity. Shortcut for {@link #lineBreakOpportunity(SinkEventAttributes)} with argument being {@code null}.
      *
      * @see #lineBreak(SinkEventAttributes)
      */
@@ -1647,7 +1656,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 2.0
      */
-    void lineBreakOpportunity( SinkEventAttributes attributes );
+    void lineBreakOpportunity(SinkEventAttributes attributes);
 
     /**
      * Adding a non breaking space, <i>ie</i> a space without any special formatting operations.
@@ -1655,12 +1664,12 @@ public interface Sink
     void nonBreakingSpace();
 
     /**
-     * Adding a text.
+     * Adding a text. Shortcut for {@link #text(String, SinkEventAttributes)} with first argument being {@code text} and second argument being {@code null}.
      *
      * @param text The text to write.
      * @see #text(String,SinkEventAttributes)
      */
-    void text( String text );
+    void text(String text);
 
     /**
      * Adds a text.
@@ -1698,14 +1707,14 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void text( String text, SinkEventAttributes attributes );
+    void text(String text, SinkEventAttributes attributes);
 
     /**
      * Adding a raw text, <i>ie</i> a text without any special formatting operations.
      *
      * @param text The text to write.
      */
-    void rawText( String text );
+    void rawText(String text);
 
     /**
      * Add a comment.
@@ -1713,7 +1722,7 @@ public interface Sink
      * @param comment The comment to write.
      * @since 1.1
      */
-    void comment( String comment );
+    void comment(String comment);
 
     /**
      * Add an unknown event. This may be used by parsers to notify a general Sink about
@@ -1727,7 +1736,7 @@ public interface Sink
      * @param attributes A set of {@link SinkEventAttributes}, may be <code>null</code>.
      * @since 1.1
      */
-    void unknown( String name, Object[] requiredParams, SinkEventAttributes attributes );
+    void unknown(String name, Object[] requiredParams, SinkEventAttributes attributes);
 
     /**
      * Flush the writer or the stream, if needed.
@@ -1740,4 +1749,20 @@ public interface Sink
      * Closing a previously-closed Sink has no effect.
      */
     void close();
+
+    /**
+     * Sets the locator which exposes location information for a particular Sink event.
+     * @param locator the locator (never {@code null}).
+     * @since 2.0.0
+     */
+    default void setDocumentLocator(Locator locator) {}
+
+    /**
+     * Returns the locator which exposes location information for a particular Sink event.
+     * @return the locator (never {@code null}).
+     * @since 2.0.0
+     */
+    default Locator getDocumentLocator() {
+        return EmptyLocator.INSTANCE;
+    }
 }

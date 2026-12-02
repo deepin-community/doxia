@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.module.xhtml5;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,30 +16,29 @@ package org.apache.maven.doxia.module.xhtml5;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.module.xhtml5;
+
+import javax.inject.Named;
+import javax.inject.Singleton;
 
 import java.io.Writer;
 
 import org.apache.maven.doxia.sink.Sink;
-import org.apache.maven.doxia.sink.SinkFactory;
 import org.apache.maven.doxia.sink.impl.AbstractXmlSinkFactory;
-import org.codehaus.plexus.component.annotations.Component;
 
 /**
- * Xhtml implementation of the Sink factory.
+ * Xhtml5 implementation of the Sink factory.
  */
-@Component( role = SinkFactory.class, hint = "xhtml5" )
-public class Xhtml5SinkFactory
-    extends AbstractXmlSinkFactory
-{
+@Singleton
+@Named("xhtml")
+public class Xhtml5SinkFactory extends AbstractXmlSinkFactory {
     /** {@inheritDoc} */
-    protected Sink createSink( Writer writer, String encoding )
-    {
-        return new Xhtml5Sink( writer, encoding );
+    protected Sink createSink(Writer writer, String encoding) {
+        return new Xhtml5Sink(writer, encoding);
     }
 
     /** {@inheritDoc} */
-    protected Sink createSink( Writer writer, String encoding, String languageId )
-    {
-        return new Xhtml5Sink( writer, encoding, languageId );
+    protected Sink createSink(Writer writer, String encoding, String languageId) {
+        return new Xhtml5Sink(writer, encoding, languageId);
     }
 }

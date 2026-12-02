@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.parser;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,6 +16,7 @@ package org.apache.maven.doxia.parser;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.parser;
 
 import org.apache.maven.doxia.markup.TextMarkup;
 
@@ -27,14 +26,10 @@ import org.apache.maven.doxia.markup.TextMarkup;
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton</a>
  * @since 1.0
  */
-public abstract class AbstractTextParser
-    extends AbstractParser
-    implements TextMarkup
-{
+public abstract class AbstractTextParser extends AbstractParser implements TextMarkup {
     /** {@inheritDoc} */
     @Override
-    public final int getType()
-    {
+    public final int getType() {
         return TXT_TYPE;
     }
 }

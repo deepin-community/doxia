@@ -1,5 +1,3 @@
-package org.apache.maven.doxia.macro;
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,14 +16,12 @@ package org.apache.maven.doxia.macro;
  * specific language governing permissions and limitations
  * under the License.
  */
+package org.apache.maven.doxia.macro;
 
 import java.util.Map;
 
-import org.apache.maven.doxia.logging.Log;
-import org.apache.maven.doxia.logging.SystemStreamLog;
 import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
-import org.codehaus.plexus.util.StringUtils;
 
 /**
  * Abstract base class to execute <code>Macro</code>.
@@ -33,51 +29,7 @@ import org.codehaus.plexus.util.StringUtils;
  * @author <a href="mailto:jason@maven.org">Jason van Zyl</a>
  * @since 1.0
  */
-public abstract class AbstractMacro
-    implements Macro
-{
-    /** Log instance. */
-    private Log logger;
-
-    /** {@inheritDoc} */
-    public void enableLogging( Log log )
-    {
-        this.logger = log;
-    }
-
-    /**
-     * Returns a logger for this macro.
-     * If no logger has been configured, a new SystemStreamLog is returned.
-     *
-     * @return Log
-     * @since 1.1
-     */
-    protected Log getLog()
-    {
-        if ( logger == null )
-        {
-            logger = new SystemStreamLog();
-        }
-
-        return logger;
-    }
-
-    /**
-     * Check if the given parameter is required. Throws an
-     * IllegalArgumentException if paramValue is null or empty.
-     *
-     * @param paramName The name of the parameter to check.
-     * @param paramValue The parameter value.
-     * @since 1.1
-     */
-    protected void required( String paramName, String paramValue )
-    {
-        if ( StringUtils.isEmpty( paramValue ) )
-        {
-            throw new IllegalArgumentException( paramName + " is a required parameter!" );
-        }
-    }
-
+public abstract class AbstractMacro implements Macro {
     /**
      * Convert the Map of macro parameters to an AttributeSet.
      * No check of validity is done, all parameters are added.
@@ -87,25 +39,21 @@ public abstract class AbstractMacro
      *  or null if parameters is null.
      * @since 1.1.1.
      */
-    protected static SinkEventAttributes getAttributesFromMap( Map<?, ?> parameters )
-    {
-        if ( parameters == null )
-        {
+    protected static SinkEventAttributes getAttributesFromMap(Map<?, ?> parameters) {
+        if (parameters == null) {
             return null;
         }
 
         final int count = parameters.size();
 
-        if ( count <= 0 )
-        {
+        if (count <= 0) {
             return null;
         }
 
-        final SinkEventAttributeSet atts = new SinkEventAttributeSet( count );
+        final SinkEventAttributeSet atts = new SinkEventAttributeSet(count);
 
-        for ( Map.Entry<?, ?> entry : parameters.entrySet() )
-        {
-            atts.addAttribute( entry.getKey(), entry.getValue() );
+        for (Map.Entry<?, ?> entry : parameters.entrySet()) {
+            atts.addAttribute(entry.getKey(), entry.getValue());
         }
 
         return atts;
